@@ -1,0 +1,523 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tempo — Build habits that stick</title>
+<meta name="description" content="Tempo is a calm, private habit tracker. Check in daily, keep your streaks, and see your progress grow. Start free.">
+<meta name="color-scheme" content="light dark">
+<style>
+  :root {
+    --bg: #faf8f5;
+    --surface: #ffffff;
+    --surface-2: #f3efe9;
+    --text: #1c1a17;
+    --muted: #5f5a53;
+    --border: #e6e0d7;
+    --accent: #e0573a;
+    --accent-ink: #ffffff;
+    --accent-soft: #fde8e1;
+    --success: #2f8f5b;
+    --radius: 16px;
+    --shadow: 0 1px 2px rgba(28,26,23,.06), 0 8px 24px rgba(28,26,23,.08);
+    --max: 1120px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #15130f;
+      --surface: #1e1b16;
+      --surface-2: #26221c;
+      --text: #f4efe8;
+      --muted: #b3aaa0;
+      --border: #39332a;
+      --accent: #ff7a5c;
+      --accent-ink: #1a0f0b;
+      --accent-soft: #3a2119;
+      --success: #5cc488;
+      --shadow: 0 1px 2px rgba(0,0,0,.4), 0 8px 24px rgba(0,0,0,.35);
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #15130f;
+    --surface: #1e1b16;
+    --surface-2: #26221c;
+    --text: #f4efe8;
+    --muted: #b3aaa0;
+    --border: #39332a;
+    --accent: #ff7a5c;
+    --accent-ink: #1a0f0b;
+    --accent-soft: #3a2119;
+    --success: #5cc488;
+    --shadow: 0 1px 2px rgba(0,0,0,.4), 0 8px 24px rgba(0,0,0,.35);
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { transition: none !important; animation: none !important; } }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+  img, svg { max-width: 100%; display: block; }
+  a { color: inherit; }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+  .wrap { max-width: var(--max); margin: 0 auto; padding: 0 16px; }
+  section { padding: 88px 0; }
+  h1, h2, h3 { line-height: 1.15; letter-spacing: -0.02em; margin: 0 0 .5em; }
+  h1 { font-size: clamp(2.4rem, 6vw, 4.2rem); font-weight: 800; }
+  h2 { font-size: clamp(1.9rem, 4vw, 2.8rem); font-weight: 800; }
+  h3 { font-size: 1.15rem; font-weight: 700; letter-spacing: -0.01em; }
+  p { margin: 0 0 1em; }
+  .lead { font-size: clamp(1.05rem, 2vw, 1.25rem); color: var(--muted); max-width: 40em; }
+  .eyebrow { display: inline-block; font-size: .8rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin-bottom: 14px; }
+  .center { text-align: center; }
+  .center .lead { margin-left: auto; margin-right: auto; }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    min-height: 48px; padding: 0 22px; border-radius: 999px; border: 2px solid transparent;
+    font: inherit; font-weight: 700; text-decoration: none; cursor: pointer; white-space: nowrap;
+    transition: transform .15s ease, background .15s ease, border-color .15s ease;
+  }
+  .btn:hover { transform: translateY(-1px); }
+  .btn-primary { background: var(--accent); color: var(--accent-ink); box-shadow: 0 6px 18px color-mix(in srgb, var(--accent) 35%, transparent); }
+  .btn-primary:hover { filter: brightness(1.05); }
+  .btn-ghost { background: transparent; border-color: var(--border); color: var(--text); }
+  .btn-ghost:hover { border-color: var(--muted); }
+  .btn-block { width: 100%; }
+  .cta-note { font-size: .875rem; color: var(--muted); margin-top: 12px; }
+
+  /* Header */
+  header.site {
+    position: sticky; top: 0; z-index: 50;
+    background: color-mix(in srgb, var(--bg) 85%, transparent);
+    backdrop-filter: saturate(160%) blur(10px);
+    -webkit-backdrop-filter: saturate(160%) blur(10px);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav { display: flex; align-items: center; justify-content: space-between; height: 64px; gap: 12px; }
+  .logo { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.2rem; text-decoration: none; letter-spacing: -0.02em; }
+  .logo-mark { width: 28px; height: 28px; border-radius: 8px; background: var(--accent); display: grid; place-items: center; }
+  .nav-links { display: flex; gap: 24px; align-items: center; }
+  .nav-links a { text-decoration: none; color: var(--muted); font-size: .95rem; font-weight: 500; }
+  .nav-links a:hover { color: var(--text); }
+  .nav-links a.nav-cta, .nav-links a.nav-cta:hover { color: var(--accent-ink); font-weight: 700; }
+  .nav-cta { min-height: 40px; padding: 0 16px; font-size: .95rem; }
+  @media (max-width: 760px) { .nav-links a:not(.nav-cta) { display: none; } }
+
+  /* Hero */
+  .hero { padding: 72px 0 56px; }
+  .hero-grid { display: grid; grid-template-columns: 1.05fr .95fr; gap: 56px; align-items: center; }
+  .hero h1 em { font-style: normal; color: var(--accent); }
+  .hero .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+  .trust { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 28px; font-size: .9rem; color: var(--muted); }
+  .trust span::before { content: "✓ "; color: var(--success); font-weight: 700; }
+
+  /* Phone mockup */
+  .phone-wrap { display: grid; place-items: center; }
+  .phone {
+    width: min(320px, 86vw); aspect-ratio: 9 / 18.5;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 36px; box-shadow: var(--shadow); padding: 18px 16px;
+    display: flex; flex-direction: column; gap: 14px;
+  }
+  .phone-top { display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: .95rem; }
+  .streak { display: inline-flex; align-items: center; gap: 6px; background: var(--accent-soft); color: var(--accent); padding: 4px 10px; border-radius: 999px; font-size: .8rem; font-weight: 700; }
+  .today { font-size: .78rem; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; font-weight: 700; }
+  .habit {
+    display: flex; align-items: center; gap: 12px; padding: 12px;
+    background: var(--surface-2); border-radius: 14px; font-size: .92rem; font-weight: 600;
+  }
+  .check {
+    width: 26px; height: 26px; border-radius: 50%; flex: none;
+    border: 2px solid var(--border); display: grid; place-items: center; color: var(--accent-ink); font-size: .8rem;
+  }
+  .check.done { background: var(--success); border-color: var(--success); }
+  .habit small { display: block; font-weight: 500; color: var(--muted); font-size: .78rem; }
+  .week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-top: auto; }
+  .week div { aspect-ratio: 1; border-radius: 8px; background: var(--surface-2); }
+  .week div.l1 { background: color-mix(in srgb, var(--success) 35%, var(--surface-2)); }
+  .week div.l2 { background: color-mix(in srgb, var(--success) 65%, var(--surface-2)); }
+  .week div.l3 { background: var(--success); }
+  .week-label { display: flex; justify-content: space-between; font-size: .72rem; color: var(--muted); margin-top: 6px; }
+
+  /* Steps */
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 48px; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 28px; box-shadow: var(--shadow); }
+  .step-num { width: 40px; height: 40px; border-radius: 12px; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; font-weight: 800; margin-bottom: 16px; }
+  .card p { color: var(--muted); margin: 0; }
+
+  /* Features */
+  .features { background: var(--surface-2); }
+  .feat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 48px; }
+  .icon { width: 44px; height: 44px; border-radius: 12px; background: var(--accent-soft); display: grid; place-items: center; margin-bottom: 16px; color: var(--accent); }
+  .feat-grid .card p { font-size: .98rem; }
+
+  /* Pricing */
+  .billing { display: inline-flex; margin: 32px auto 0; padding: 4px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 999px; }
+  .billing button {
+    border: 0; background: transparent; color: var(--muted); font: inherit; font-weight: 600;
+    padding: 10px 18px; border-radius: 999px; cursor: pointer; min-height: 40px;
+  }
+  .billing button[aria-pressed="true"] { background: var(--surface); color: var(--text); box-shadow: var(--shadow); }
+  .save-badge { font-size: .72rem; background: var(--success); color: #fff; padding: 2px 8px; border-radius: 999px; margin-left: 6px; vertical-align: middle; }
+  .plans { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 40px; align-items: stretch; }
+  .plan { display: flex; flex-direction: column; position: relative; }
+  .plan.featured { border: 2px solid var(--accent); }
+  .plan .tag { position: absolute; top: -13px; left: 50%; transform: translateX(-50%); background: var(--accent); color: var(--accent-ink); font-size: .75rem; font-weight: 800; padding: 5px 12px; border-radius: 999px; white-space: nowrap; letter-spacing: .03em; }
+  .plan .name { font-weight: 700; color: var(--muted); font-size: .95rem; margin: 0 0 8px; }
+  .price { font-size: 2.8rem; font-weight: 800; letter-spacing: -0.03em; line-height: 1; }
+  .price small { font-size: .95rem; font-weight: 600; color: var(--muted); letter-spacing: 0; }
+  .plan .desc { color: var(--muted); font-size: .95rem; margin: 12px 0 20px; min-height: 2.6em; }
+  .plan ul { list-style: none; padding: 0; margin: 0 0 24px; display: grid; gap: 10px; font-size: .95rem; flex: 1; }
+  .plan .cta-note { margin-top: 12px; }
+  .plan li::before { content: "✓"; color: var(--success); font-weight: 800; margin-right: 10px; }
+  .plan li.off { color: var(--muted); }
+  .plan li.off::before { content: "–"; color: var(--muted); }
+  .guarantee { text-align: center; color: var(--muted); font-size: .92rem; margin-top: 28px; }
+
+  /* FAQ */
+  .faq { max-width: 760px; margin: 48px auto 0; display: grid; gap: 12px; }
+  details { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px; }
+  summary { cursor: pointer; font-weight: 700; list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 28px; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: "+"; font-size: 1.4rem; line-height: 1; color: var(--accent); transition: transform .2s ease; }
+  details[open] summary::after { transform: rotate(45deg); }
+  details p { color: var(--muted); margin: 12px 0 0; }
+
+  /* Final CTA */
+  .final { text-align: center; }
+  .final-box {
+    background: var(--text); color: var(--bg); border-radius: 28px; padding: 64px 24px;
+    position: relative; overflow: hidden;
+  }
+  .final-box h2 { color: inherit; }
+  .final-box p { color: color-mix(in srgb, var(--bg) 75%, transparent); max-width: 36em; margin: 0 auto 28px; font-size: 1.1rem; }
+  .final-box .btn-primary { background: var(--accent); color: #fff; }
+  :root[data-theme="dark"] .final-box .btn-primary, :root:not([data-theme="light"]) .final-box .btn-primary { color: #1a0f0b; }
+  .final-box .cta-note { color: color-mix(in srgb, var(--bg) 65%, transparent); }
+
+  footer { padding: 40px 0; border-top: 1px solid var(--border); color: var(--muted); font-size: .9rem; }
+  .foot { display: flex; flex-wrap: wrap; gap: 16px 28px; justify-content: space-between; align-items: center; }
+  .foot nav { display: flex; flex-wrap: wrap; gap: 18px; }
+  .foot a { text-decoration: none; }
+  .foot a:hover { color: var(--text); }
+
+  /* Responsive */
+  @media (max-width: 960px) {
+    .hero-grid { grid-template-columns: 1fr; gap: 40px; }
+    .hero { padding-top: 40px; }
+    .steps, .feat-grid { grid-template-columns: 1fr; }
+    .plans { grid-template-columns: 1fr; max-width: 420px; margin-left: auto; margin-right: auto; }
+    section { padding: 64px 0; }
+  }
+  @media (max-width: 480px) {
+    .btn { width: 100%; }
+    .hero .actions .btn { width: 100%; }
+    .final-box { padding: 48px 18px; border-radius: 22px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="site">
+  <div class="wrap nav">
+    <a href="#top" class="logo" aria-label="Tempo home">
+      <span class="logo-mark" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 16 16"><path d="M3 8.5l3 3 7-7" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </span>
+      Tempo
+    </a>
+    <nav class="nav-links" aria-label="Primary">
+      <a href="#how">How it works</a>
+      <a href="#features">Features</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#faq">FAQ</a>
+      <a href="#pricing" class="btn btn-primary nav-cta">Start free</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <span class="eyebrow">Habit tracking, simplified</span>
+        <h1>Small days add up to <em>a changed life.</em></h1>
+        <p class="lead">Tempo helps you check in every day, protect your streaks, and watch consistency compound. No clutter, no guilt trips, just steady progress you can see.</p>
+        <div class="actions">
+          <a href="#pricing" class="btn btn-primary">Start free</a>
+          <a href="#how" class="btn btn-ghost">See how it works</a>
+        </div>
+        <p class="cta-note">Free for up to 5 habits, no card needed. Tempo is new, so try it and judge for yourself.</p>
+        <div class="trust">
+          <span>Free forever plan</span>
+          <span>No ads, ever</span>
+          <span>Works offline</span>
+          <span>Export your data anytime</span>
+        </div>
+      </div>
+
+      <div class="phone-wrap" aria-hidden="true">
+        <div class="phone">
+          <div class="phone-top">
+            <span>Today</span>
+            <span class="streak">🔥 12-day streak</span>
+          </div>
+          <div class="today">Tuesday</div>
+          <div class="habit"><span class="check done">✓</span><div>Morning walk<small>20 min · 7:00 am</small></div></div>
+          <div class="habit"><span class="check done">✓</span><div>Read 10 pages<small>Before bed</small></div></div>
+          <div class="habit"><span class="check"></span><div>Drink 2L water<small>Goal: 8 glasses</small></div></div>
+          <div class="habit"><span class="check"></span><div>Stretch<small>5 min · Evening</small></div></div>
+          <div>
+            <div class="week">
+              <div class="l3"></div><div class="l2"></div><div class="l3"></div><div class="l1"></div><div class="l3"></div><div class="l2"></div><div class="l3"></div>
+            </div>
+            <div class="week-label"><span>Mon</span><span>Sun</span></div>
+          </div>
+        </div>
+        <p class="cta-note">Example screen with sample data</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section id="how" aria-labelledby="how-title">
+    <div class="wrap">
+      <div class="center">
+        <span class="eyebrow">How it works</span>
+        <h2 id="how-title">From intention to routine in three steps</h2>
+        <p class="lead">Tempo is built around one idea: the easier it is to show up, the more likely you are to keep showing up.</p>
+      </div>
+      <div class="steps">
+        <article class="card">
+          <div class="step-num">1</div>
+          <h3>Pick your habits</h3>
+          <p>Add your own and choose when to do them. Pro adds ready-made templates and custom schedules.</p>
+        </article>
+        <article class="card">
+          <div class="step-num">2</div>
+          <h3>Check in with one tap</h3>
+          <p>Mark what you did today in a single tap. With Pro, you can freeze a streak so a missed day does not end it.</p>
+        </article>
+        <article class="card">
+          <div class="step-num">3</div>
+          <h3>Watch it compound</h3>
+          <p>See how far you have come at a glance. Pro adds your full history and advanced charts.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section id="features" class="features" aria-labelledby="features-title">
+    <div class="wrap">
+      <div class="center">
+        <span class="eyebrow">Features</span>
+        <h2 id="features-title">Everything you need. Nothing you don't.</h2>
+        <p class="lead">Tempo does a few things well, so you spend your energy on the habits, not the app.</p>
+      </div>
+      <div class="feat-grid">
+        <article class="card">
+          <div class="icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3c2 3 5 5 5 9a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-8z"/></svg></div>
+          <h3>Streaks that forgive</h3>
+          <p>Life happens. Freeze a streak for a rest day so one missed day never wipes out weeks of work. Included in Pro.</p>
+        </article>
+        <article class="card">
+          <div class="icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg></div>
+          <h3>Reminders that respect you</h3>
+          <p>Gentle, customizable nudges at the times you choose. Quiet hours included, and no spammy notifications.</p>
+        </article>
+        <article class="card">
+          <div class="icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg></div>
+          <h3>Progress you can see</h3>
+          <p>Heatmaps, completion rates, and trend lines show whether you are improving, even on the weeks it feels slow. Advanced charts and full history are in Pro.</p>
+        </article>
+        <article class="card">
+          <div class="icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg></div>
+          <h3>Templates to start fast</h3>
+          <p>Morning routines, fitness, learning, focus, and sleep. Start from a ready-made setup and tweak it to fit you. Included in Pro.</p>
+        </article>
+        <article class="card">
+          <div class="icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div>
+          <h3>Private by default</h3>
+          <p>Your habits are yours. Tempo stores your data on your device first, and you can export or delete it at any time.</p>
+        </article>
+        <article class="card">
+          <div class="icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
+          <h3>Fast, even offline</h3>
+          <p>Check in on the subway, on a plane, or in a dead zone. With Pro, everything syncs across your devices when you are back online.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRICING -->
+  <section id="pricing" aria-labelledby="pricing-title">
+    <div class="wrap">
+      <div class="center">
+        <span class="eyebrow">Pricing</span>
+        <h2 id="pricing-title">Start free. Upgrade when it's working.</h2>
+        <p class="lead">No credit card needed for the free plan. Pro unlocks unlimited habits and full history.</p>
+        <div class="billing" role="group" aria-label="Billing period">
+          <button type="button" id="bill-monthly" aria-pressed="true" data-billing="monthly">Monthly</button>
+          <button type="button" id="bill-annual" aria-pressed="false" data-billing="annual">Annual <span class="save-badge">Save 33%</span></button>
+        </div>
+      </div>
+
+      <div class="plans">
+        <article class="card plan">
+          <p class="name">Free</p>
+          <div class="price">$0 <small>forever</small></div>
+          <p class="desc">Everything you need to build your first habits.</p>
+          <ul>
+            <li>Up to 5 habits</li>
+            <li>Daily check-ins and streaks</li>
+            <li>Basic progress view</li>
+            <li>Offline mode</li>
+            <li class="off">Unlimited habits</li>
+            <li class="off">Advanced charts and history</li>
+          </ul>
+          <a href="#" class="btn btn-ghost btn-block">Get started free</a>
+        </article>
+
+        <article class="card plan featured">
+          <span class="tag">FOR MORE THAN 5 HABITS</span>
+          <p class="name">Pro</p>
+          <div class="price"><span data-price-value>$4.99</span> <small data-price-unit>/month</small></div>
+          <p class="desc" data-price-note>Billed monthly. Cancel anytime.</p>
+          <ul>
+            <li>Unlimited habits</li>
+            <li>Full history and advanced charts</li>
+            <li>Streak freezes and smart reminders</li>
+            <li>Habit templates and custom schedules</li>
+            <li>Export your data anytime</li>
+            <li>Priority support</li>
+          </ul>
+          <a href="#" class="btn btn-primary btn-block">Start 14-day free trial</a>
+          <p class="cta-note center"><span data-price-terms>After 14 days, renews at $4.99 a month.</span> Cancel anytime in one tap.</p>
+        </article>
+
+        <article class="card plan">
+          <p class="name">Lifetime</p>
+          <div class="price">$89 <small>once</small></div>
+          <p class="desc">Pay once, keep Pro forever. Every future feature included.</p>
+          <ul>
+            <li>Everything in Pro</li>
+            <li>No renewals, ever</li>
+            <li>Early access to new features</li>
+            <li>Supports independent development</li>
+          </ul>
+          <a href="#" class="btn btn-ghost btn-block">Get Lifetime access</a>
+        </article>
+      </div>
+      <p class="guarantee">Not right for you? Get a full refund within 30 days, no questions asked.</p>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section id="faq" aria-labelledby="faq-title" style="padding-top:0">
+    <div class="wrap">
+      <div class="center">
+        <span class="eyebrow">FAQ</span>
+        <h2 id="faq-title">Questions, answered</h2>
+      </div>
+      <div class="faq">
+        <details>
+          <summary>Is the free plan really free?</summary>
+          <p>Yes. The free plan has no time limit and no credit card requirement. You can track up to 5 habits forever.</p>
+        </details>
+        <details>
+          <summary>How does the 14-day trial work?</summary>
+          <p>Start Pro and get full access for 14 days. You will get a reminder before the trial ends. If you do nothing, the trial becomes a paid subscription at the price you chose: $4.99 a month or $39.99 a year. Cancel before the trial ends and you will not be charged.</p>
+        </details>
+        <details>
+          <summary>Can I switch between monthly, annual, and Lifetime?</summary>
+          <p>Yes. You can change plans at any time from settings. Unused time on a subscription is prorated.</p>
+        </details>
+        <details>
+          <summary>What happens to my data if I cancel?</summary>
+          <p>You keep everything. Your habits and history stay on your device, and you can export them at any time. Nothing is deleted unless you ask us to delete it.</p>
+        </details>
+        <details>
+          <summary>Does Tempo work on all my devices?</summary>
+          <p>Tempo runs on iPhone, Android, and the web. Pro syncs your habits across all of them.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- FINAL CTA -->
+  <section class="final" style="padding-top:0">
+    <div class="wrap">
+      <div class="final-box">
+        <h2>Your next streak starts today.</h2>
+        <p>Pick one habit. Check it off tomorrow. That is how it starts, and Tempo makes the rest easier.</p>
+        <a href="#pricing" class="btn btn-primary">Start free now</a>
+        <p class="cta-note">Free forever plan. Upgrade only when you want more.</p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <div>© <span id="year">2027</span> Tempo. All rights reserved.</div>
+    <nav aria-label="Footer">
+      <a href="#features">Features</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#faq">FAQ</a>
+      <a href="#">Privacy</a>
+      <a href="#">Terms</a>
+      <a href="#">Contact</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+  (function () {
+    // Billing toggle
+    var prices = {
+      monthly: { value: "$4.99", unit: "/month", note: "Billed monthly. Cancel anytime.", terms: "After 14 days, renews at $4.99 a month." },
+      annual:  { value: "$39.99", unit: "/year", note: "Billed once a year. That is $3.33 a month.", terms: "After 14 days, renews at $39.99 a year." }
+    };
+    var btns = document.querySelectorAll("[data-billing]");
+    var valueEl = document.querySelector("[data-price-value]");
+    var unitEl = document.querySelector("[data-price-unit]");
+    var noteEl = document.querySelector("[data-price-note]");
+
+    var termsEl = document.querySelector("[data-price-terms]");
+
+    function setBilling(mode) {
+      var p = prices[mode];
+      if (valueEl) valueEl.textContent = p.value;
+      if (unitEl) unitEl.textContent = p.unit;
+      if (noteEl) noteEl.textContent = p.note;
+      if (termsEl) termsEl.textContent = p.terms;
+      btns.forEach(function (b) {
+        b.setAttribute("aria-pressed", String(b.getAttribute("data-billing") === mode));
+      });
+    }
+    btns.forEach(function (b) {
+      b.addEventListener("click", function () { setBilling(b.getAttribute("data-billing")); });
+    });
+
+    // Year in footer
+    var y = document.getElementById("year");
+    if (y) y.textContent = new Date().getFullYear();
+
+    // Placeholder CTA links: prevent dead "#" jumps on plan buttons
+    document.querySelectorAll('a[href="#"]').forEach(function (a) {
+      a.addEventListener("click", function (e) { e.preventDefault(); });
+    });
+  })();
+</script>
+</body>
+</html>

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Suasio"
+  short_description: "Product psychology for your screens, with nothing faked"
+  default_prompt: "Use $suasio to find where people get stuck in this flow and fix it."

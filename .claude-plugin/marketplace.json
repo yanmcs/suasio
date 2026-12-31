@@ -1,0 +1,14 @@
+{
+  "name": "suasio",
+  "description": "Suasio, a skill that applies product psychology without faking anything",
+  "owner": {
+    "name": "yanmcs"
+  },
+  "plugins": [
+    {
+      "name": "suasio",
+      "source": "./",
+      "description": "Fixes the product psychology AI gets wrong, such as invented reviews, fake scarcity and signup walls, using principles checked against the research"
+    }
+  ]
+}

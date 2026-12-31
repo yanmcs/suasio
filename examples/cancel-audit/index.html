@@ -1,0 +1,496 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Subscription settings</title>
+<style>
+:root{
+  --bg:#f7f6f2; --surface:#ffffff; --text:#1d2421; --muted:#5d6661; --line:#e3e1da;
+  --brand:#2f7d4f; --brand-ink:#ffffff; --brand-soft:#e6f2ea;
+  --warn:#8a5300; --warn-soft:#fff4e0; --danger:#a33a2b; --focus:#1f5fbf;
+  --radius:14px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#111513; --surface:#1a1f1c; --text:#edf1ee; --muted:#a3ada7; --line:#2c3430;
+    --brand:#5fbd85; --brand-ink:#0d1410; --brand-soft:#1d3427;
+    --warn:#f0b35a; --warn-soft:#3a2b14; --danger:#f08a7b; --focus:#8ab4ff;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#111513; --surface:#1a1f1c; --text:#edf1ee; --muted:#a3ada7; --line:#2c3430;
+  --brand:#5fbd85; --brand-ink:#0d1410; --brand-soft:#1d3427;
+  --warn:#f0b35a; --warn-soft:#3a2b14; --danger:#f08a7b; --focus:#8ab4ff;
+}
+
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:hidden}
+.wrap{max-width:640px;margin:0 auto;padding:20px 16px 72px}
+h1{font-size:28px;line-height:1.2;margin:10px 0 18px;letter-spacing:-.01em}
+h2{font-size:18px;margin:0 0 6px}
+h3{font-size:17px;margin:0 0 4px}
+p{margin:0}
+ul{margin:8px 0 0;padding-left:20px}
+.muted{color:var(--muted)}
+.strike{text-decoration:line-through;color:var(--muted);margin-right:4px}
+.back{color:var(--brand);text-decoration:none;font-size:15px}
+.back:hover{text-decoration:underline}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px;margin-bottom:16px}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.pill{display:inline-block;font-size:13px;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--brand-soft);color:var(--brand)}
+.pill.warn{background:var(--warn-soft);color:var(--warn)}
+.pill.danger{background:var(--warn-soft);color:var(--danger)}
+.btn{font:inherit;font-weight:600;font-size:15px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;border-radius:10px;padding:10px 16px;min-height:44px;border:1px solid var(--brand);background:var(--brand);color:var(--brand-ink);cursor:pointer}
+.btn.secondary{background:transparent;color:var(--text);border-color:var(--line)}
+.btn.danger{background:transparent;color:var(--danger);border-color:var(--danger)}
+.btn.block{width:100%}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn:focus-visible,.icon:focus-visible,textarea:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.btn-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.btn-row .btn{flex:1 1 180px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+.stat{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px}
+.stat strong{display:block;font-size:24px;line-height:1.1}
+.stat span{font-size:13px;color:var(--muted)}
+.plans{display:grid;gap:12px;margin-top:14px}
+@media (min-width:560px){.plans{grid-template-columns:repeat(3,1fr)}}
+.plan{border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px;background:var(--bg)}
+.plan.current{border-color:var(--brand)}
+.price{font-size:22px;font-weight:700}
+.price span{font-size:14px;font-weight:400;color:var(--muted)}
+.plan ul{font-size:14px;color:var(--muted);margin:0;padding-left:18px;flex:1}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.invoices{list-style:none;padding:0;margin:12px 0 0;border-top:1px solid var(--line)}
+.invoices li{padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
+.invoices li .muted{font-size:14px}
+.notice{margin-top:12px;padding:12px;border-radius:10px;background:var(--bg);border:1px solid var(--line);font-size:15px}
+
+dialog{border:none;border-radius:var(--radius);background:var(--surface);color:var(--text);padding:0;width:min(480px,calc(100% - 32px));max-height:calc(100vh - 32px);overflow:auto}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+.dlg{padding:22px;position:relative}
+.dlg-close{position:absolute;top:10px;right:10px}
+.icon{font:inherit;font-size:22px;line-height:1;width:44px;height:44px;border-radius:10px;border:none;background:transparent;color:var(--muted);cursor:pointer}
+.opt{display:flex;gap:12px;align-items:center;padding:12px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px;cursor:pointer}
+.opt:hover{border-color:var(--brand)}
+.opt input{width:18px;height:18px;margin:0;accent-color:var(--brand)}
+.offer{border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:10px}
+.offer p{margin-bottom:10px}
+.note{margin:14px 0;padding:12px;border-radius:10px;background:var(--bg);border:1px solid var(--line);font-size:15px}
+.note a{color:var(--brand)}
+.field{display:block;margin-top:16px;font-size:15px}
+.field span{display:block;margin-bottom:6px}
+textarea{width:100%;min-height:88px;font:inherit;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);resize:vertical}
+.grid2{display:grid;grid-template-columns:1fr;gap:10px;margin-top:18px}
+@media (min-width:440px){.grid2{grid-template-columns:1fr 1fr}}
+
+.toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,160%);background:var(--text);color:var(--bg);padding:12px 18px;border-radius:10px;font-size:15px;max-width:calc(100% - 32px);transition:transform .25s ease;pointer-events:none;z-index:10}
+.toast.show{transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <a class="back" href="#">&larr; Back to Forkful</a>
+  <h1>Subscription</h1>
+
+  <div id="plan-card" class="card"></div>
+  <div id="usage-wrap"></div>
+  <div id="plans-wrap"></div>
+  <div id="pause-wrap"></div>
+  <div id="billing-wrap"></div>
+  <div id="cancel-wrap"></div>
+</main>
+
+<dialog id="flow" aria-labelledby="flow-title">
+  <div class="dlg">
+    <button class="icon dlg-close" data-action="close-flow" aria-label="Close">&times;</button>
+    <div id="flow-body"></div>
+  </div>
+</dialog>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  'use strict';
+
+  var KEY = 'forkful.subscription.v1';
+
+  var PLANS = {
+    basic:  {name:'Basic',  price:4.99,  features:['5 saved recipes a week','1 household','Grocery lists']},
+    plus:   {name:'Plus',   price:9.99,  features:['Unlimited recipes','Monthly meal plans','Smart grocery lists']},
+    family: {name:'Family', price:14.99, features:['Everything in Plus','Up to 6 household members','Shared meal plans']}
+  };
+
+  var REASONS = {
+    price: {
+      label:'It costs too much', ask:'Anything else we should know? (optional)',
+      offers:[
+        {id:'discount',  title:'Stay for 50% off', body:'Pay $5.00 a month for your next 2 bills, then go back to your regular price.', cta:'Apply 50% off'},
+        {id:'downgrade', title:'Switch to Basic', body:'$4.99 a month from your next renewal. Your saved recipes stay in your account.', cta:'Switch to Basic'}
+      ]
+    },
+    unused: {
+      label:"I don't use it enough", ask:'Anything else we should know? (optional)',
+      offers:[
+        {id:'pause1', title:'Pause for 1 month',  body:'Skip your next bill and come back when you are cooking again. Nothing is deleted.', cta:'Pause for 1 month'},
+        {id:'pause3', title:'Pause for 3 months', body:'Skip the next three bills. Your recipes and meal plans stay saved.', cta:'Pause for 3 months'}
+      ]
+    },
+    missing:     {label:'It is missing a feature I need', ask:"What's missing? We read every answer.", offers:[]},
+    alternative: {label:'I switched to another app',      ask:'What does the other app do better?',    offers:[]},
+    technical:   {label:'I ran into a technical problem', ask:'What happened?', offers:[],
+                  note:'Sorry about that. Our support team can often fix this quickly: <a href="mailto:support@example.com">email support</a>.'},
+    other:       {label:'Something else', ask:'Tell us more (optional)', offers:[]}
+  };
+
+  var DEFAULTS = {
+    plan:'plus', status:'active', periodEnd:'2027-02-01',
+    pausedUntil:null, cancelAt:null, pendingPlan:null, discount:null,
+    cancelReason:null, cancelFeedback:null, retention:[],
+    payment:{brand:'Visa', last4:'4242', exp:'08/29'},
+    invoices:[
+      {id:'INV-1012', date:'2027-01-01', amount:9.99},
+      {id:'INV-1011', date:'2026-12-01', amount:9.99},
+      {id:'INV-1010', date:'2026-11-01', amount:9.99}
+    ],
+    usage:{recipes:128, mealPlans:46, groceryLists:39}
+  };
+
+  // ---------- state ----------
+  function load(){
+    var saved = null;
+    try { saved = JSON.parse(localStorage.getItem(KEY)); } catch(e) {}
+    var s = Object.assign({}, DEFAULTS, saved && typeof saved === 'object' ? saved : {});
+    if (!PLANS[s.plan]) s.plan = DEFAULTS.plan;
+    if (s.pendingPlan && !PLANS[s.pendingPlan]) s.pendingPlan = null;
+    if (['active','paused','canceling'].indexOf(s.status) < 0) s.status = 'active';
+    if (s.status === 'paused' && !s.pausedUntil) s.status = 'active';
+    if (s.status === 'canceling' && !s.cancelAt) s.status = 'active';
+    if (!Array.isArray(s.retention)) s.retention = [];
+    return s;
+  }
+  function save(){
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e) {}
+  }
+  var state = load();
+  var flow = {step:'reason', reason:null, feedback:''};
+
+  // ---------- helpers ----------
+  function $(sel){ return document.querySelector(sel); }
+  function money(n){ return '$' + n.toFixed(2); }
+  function fmt(iso){
+    var p = iso.split('-').map(Number);
+    return new Date(p[0], p[1]-1, p[2]).toLocaleDateString('en-US', {month:'long', day:'numeric', year:'numeric'});
+  }
+  function addMonths(iso, n){
+    var p = iso.split('-').map(Number);
+    var d = new Date(p[0], p[1]-1+n, p[2]);
+    return [d.getFullYear(), String(d.getMonth()+1).padStart(2,'0'), String(d.getDate()).padStart(2,'0')].join('-');
+  }
+  function effectivePrice(){
+    var cents = Math.round(PLANS[state.plan].price * 100);
+    if (!state.discount) return cents / 100;
+    return Math.round(cents * (100 - state.discount.percent) / 100) / 100;
+  }
+  function statusInfo(){
+    if (state.status === 'paused') return {tone:'warn', label:'Paused',
+      text:'Paused until ' + fmt(state.pausedUntil) + '. You won\'t be charged while paused, and your data stays saved.'};
+    if (state.status === 'canceling') return {tone:'danger', label:'Canceling',
+      text:'Your plan ends ' + fmt(state.cancelAt) + '. You keep full access until then.'};
+    return {tone:'', label:'Active', text:'Renews ' + fmt(state.periodEnd) + '.'};
+  }
+  // Offers shown in the cancel flow. Only offers that still make sense for this account.
+  function offersFor(reason){
+    var r = REASONS[reason];
+    if (!r) return [];
+    return r.offers.filter(function(o){
+      if (o.id === 'discount')  return !state.discount;
+      if (o.id === 'downgrade') return state.plan !== 'basic' && state.pendingPlan !== 'basic';
+      if (o.id.indexOf('pause') === 0) return state.status !== 'paused';
+      return true;
+    });
+  }
+
+  // ---------- render ----------
+  function renderPlanCard(){
+    var p = PLANS[state.plan], s = statusInfo();
+    var priceLine = state.discount
+      ? '<span class="strike">' + money(p.price) + '</span> ' + money(effectivePrice()) + ' / month, ' + state.discount.cyclesLeft + ' bills left at this price'
+      : money(p.price) + ' / month';
+    var pending = (state.pendingPlan && state.pendingPlan !== state.plan)
+      ? '<p class="notice">Switching to ' + PLANS[state.pendingPlan].name + ' on ' + fmt(state.periodEnd) + '.</p>' : '';
+    var action;
+    if (state.status === 'canceling') action = '<button class="btn" data-action="reactivate">Keep my subscription</button>';
+    else if (state.status === 'paused') action = '<button class="btn" data-action="resume">Resume now</button>';
+    else action = '<a class="btn secondary" href="#plans-wrap">Change plan</a>';
+    return '<div class="row"><div><p class="muted">Current plan</p><h2>Forkful ' + p.name + '</h2></div>'
+      + '<span class="pill ' + s.tone + '">' + s.label + '</span></div>'
+      + '<p style="margin-top:12px">' + priceLine + '</p>'
+      + '<p class="muted" style="margin-top:4px">' + s.text + '</p>'
+      + pending
+      + '<div style="margin-top:16px">' + action + '</div>';
+  }
+
+  function renderUsage(){
+    var u = state.usage;
+    return '<section class="card" aria-labelledby="usage-h"><h2 id="usage-h">What you have built in Forkful</h2>'
+      + '<p class="muted">Everything here is in your account, ready when you are.</p>'
+      + '<div class="stats">'
+      + '<div class="stat"><strong>' + u.recipes + '</strong><span>recipes saved</span></div>'
+      + '<div class="stat"><strong>' + u.mealPlans + '</strong><span>meal plans</span></div>'
+      + '<div class="stat"><strong>' + u.groceryLists + '</strong><span>grocery lists</span></div>'
+      + '</div></section>';
+  }
+
+  function renderPlans(){
+    if (state.status === 'canceling') return '';
+    var cards = Object.keys(PLANS).map(function(id){
+      var p = PLANS[id], btn;
+      if (id === state.plan) btn = '<button class="btn secondary block" disabled>Current plan</button>';
+      else if (state.pendingPlan === id) btn = '<button class="btn secondary block" data-action="undo-plan">Scheduled. Undo</button>';
+      else btn = '<button class="btn block" data-action="switch-plan" data-plan="' + id + '">Switch to ' + p.name + '</button>';
+      return '<div class="plan' + (id === state.plan ? ' current' : '') + '">'
+        + '<h3>' + p.name + '</h3>'
+        + '<p class="price">' + money(p.price) + '<span> / month</span></p>'
+        + '<ul>' + p.features.map(function(f){ return '<li>' + f + '</li>'; }).join('') + '</ul>'
+        + btn + '</div>';
+    }).join('');
+    return '<section class="card" id="plans" aria-labelledby="plans-h"><h2 id="plans-h">Plans</h2>'
+      + '<p class="muted">Plan changes apply at your next renewal on ' + fmt(state.periodEnd) + '. You won\'t be charged extra today.</p>'
+      + '<div class="plans">' + cards + '</div></section>';
+  }
+
+  function renderPause(){
+    if (state.status !== 'active') return '';
+    return '<section class="card" aria-labelledby="pause-h"><h2 id="pause-h">Take a break</h2>'
+      + '<p class="muted">Pause billing and come back when you are ready. Your recipes and meal plans stay saved.</p>'
+      + '<div class="chips">'
+      + '<button class="btn secondary" data-action="pause" data-months="1">Pause 1 month</button>'
+      + '<button class="btn secondary" data-action="pause" data-months="2">Pause 2 months</button>'
+      + '<button class="btn secondary" data-action="pause" data-months="3">Pause 3 months</button>'
+      + '</div></section>';
+  }
+
+  function renderBilling(){
+    var pm = state.payment;
+    return '<section class="card" aria-labelledby="billing-h"><h2 id="billing-h">Payment and invoices</h2>'
+      + '<div class="row" style="margin-top:10px"><p>' + pm.brand + ' ending ' + pm.last4 + ' <span class="muted">&middot; expires ' + pm.exp + '</span></p>'
+      + '<button class="btn secondary" data-action="update-payment">Update</button></div>'
+      + '<ul class="invoices">'
+      + state.invoices.map(function(i){
+          return '<li class="row"><span>' + fmt(i.date) + '</span><span class="muted">' + i.id + '</span><span>' + money(i.amount) + '</span></li>';
+        }).join('')
+      + '</ul></section>';
+  }
+
+  function renderCancel(){
+    if (state.status === 'canceling') return '';
+    return '<section class="card" id="cancel" aria-labelledby="cancel-h"><h2 id="cancel-h">Cancel subscription</h2>'
+      + '<p class="muted">You keep full access until ' + fmt(state.periodEnd) + ', and you won\'t be charged after that. '
+      + 'Your recipes and meal plans are kept for 90 days after your plan ends.</p>'
+      + '<div style="margin-top:14px"><button class="btn danger" data-action="open-cancel">Cancel subscription</button></div>'
+      + '</section>';
+  }
+
+  function render(){
+    $('#plan-card').innerHTML = renderPlanCard();
+    $('#usage-wrap').innerHTML = renderUsage();
+    $('#plans-wrap').innerHTML = renderPlans();
+    $('#pause-wrap').innerHTML = renderPause();
+    $('#billing-wrap').innerHTML = renderBilling();
+    $('#cancel-wrap').innerHTML = renderCancel();
+  }
+
+  // ---------- cancel flow (dialog) ----------
+  var dlg = $('#flow');
+  var body = $('#flow-body');
+
+  function openFlow(){
+    flow = {step:'reason', reason:null, feedback:''};
+    renderFlow();
+    dlg.showModal();
+  }
+
+  function renderFlow(){
+    var r = flow.reason ? REASONS[flow.reason] : null;
+    var offers = flow.reason ? offersFor(flow.reason) : [];
+    var html = '';
+
+    if (flow.step === 'reason') {
+      html = '<h2 id="flow-title">Before you go, what\'s the main reason?</h2>'
+        + '<p class="muted">Tell us what happened. It helps us fix what matters most.</p>'
+        + '<form id="reason-form" style="margin-top:14px">'
+        + Object.keys(REASONS).map(function(k){
+            return '<label class="opt"><input type="radio" name="reason" value="' + k + '"' + (flow.reason === k ? ' checked' : '') + '><span>' + REASONS[k].label + '</span></label>';
+          }).join('')
+        + '</form>'
+        + '<div class="btn-row">'
+        + '<button class="btn secondary" data-action="skip-to-confirm">Skip, I want to cancel</button>'
+        + '<button class="btn" id="next-btn" data-action="flow-next"' + (flow.reason ? '' : ' disabled') + '>Continue</button>'
+        + '</div>';
+    }
+    else if (flow.step === 'offer' && r) {
+      html = '<h2 id="flow-title">Here\'s an option before you go</h2>'
+        + '<p class="muted" style="margin-bottom:14px">Pick one, or continue to cancel. Either choice is fine.</p>'
+        + offers.map(function(o){
+            return '<div class="offer"><h3>' + o.title + '</h3><p class="muted">' + o.body + '</p>'
+              + '<button class="btn block" data-action="accept-offer" data-offer="' + o.id + '">' + o.cta + '</button></div>';
+          }).join('')
+        + '<div class="grid2"><button class="btn secondary" data-action="back">Back</button>'
+        + '<button class="btn secondary" data-action="to-confirm">No thanks, continue cancelling</button></div>';
+    }
+    else {
+      html = '<h2 id="flow-title">Cancel your Forkful ' + PLANS[state.plan].name + ' plan?</h2>'
+        + '<p style="margin-top:10px">You keep full access until <strong>' + fmt(state.periodEnd) + '</strong>. After that, you won\'t be charged again.</p>'
+        + '<p class="muted" style="margin-top:6px">Your recipes and meal plans are kept for 90 days after your plan ends.</p>'
+        + (r && r.note ? '<div class="note">' + r.note + '</div>' : '')
+        + '<label class="field"><span>' + ((r && r.ask) || 'Anything else we should know? (optional)') + '</span>'
+        + '<textarea id="feedback" maxlength="1000"></textarea></label>'
+        + '<div class="grid2"><button class="btn secondary" data-action="keep">Keep my subscription</button>'
+        + '<button class="btn danger" data-action="confirm-cancel">Cancel subscription</button></div>'
+        + (offers.length || flow.reason ? '<p style="margin-top:12px"><button class="btn secondary block" data-action="back">Back</button></p>' : '');
+    }
+
+    if (flow.step === 'done') {
+      html = '<h2 id="flow-title">Your subscription is canceled</h2>'
+        + '<p style="margin-top:10px">You keep access until <strong>' + fmt(state.cancelAt) + '</strong>. Thanks for telling us. It helps.</p>'
+        + '<div class="grid2"><button class="btn secondary" data-action="close-flow">Close</button>'
+        + '<button class="btn" data-action="reactivate">Undo cancellation</button></div>';
+    }
+
+    body.innerHTML = html;
+    if (flow.step === 'confirm') {
+      $('#feedback').value = flow.feedback;
+    }
+  }
+
+  body.addEventListener('change', function(e){
+    if (e.target && e.target.name === 'reason') {
+      flow.reason = e.target.value;
+      var b = $('#next-btn');
+      if (b) b.disabled = false;
+    }
+  });
+  body.addEventListener('input', function(e){
+    if (e.target && e.target.id === 'feedback') flow.feedback = e.target.value;
+  });
+
+  function acceptOffer(id){
+    var msg = '';
+    if (id === 'discount') {
+      state.discount = {percent:50, cyclesLeft:2};
+      msg = '50% off applied to your next 2 bills.';
+    } else if (id === 'downgrade') {
+      state.pendingPlan = 'basic';
+      msg = 'Switching to Basic on ' + fmt(state.periodEnd) + '.';
+    } else if (id.indexOf('pause') === 0) {
+      state.status = 'paused';
+      state.pausedUntil = addMonths(state.periodEnd, Number(id.slice(5)));
+      msg = 'Paused until ' + fmt(state.pausedUntil) + '.';
+    }
+    state.retention.push({reason:flow.reason, offer:id, at:new Date().toISOString()});
+    if (dlg.open) dlg.close();
+    commit(msg);
+  }
+
+  function confirmCancel(){
+    state.status = 'canceling';
+    state.cancelAt = state.periodEnd;
+    state.pausedUntil = null;
+    state.pendingPlan = null;
+    state.cancelReason = flow.reason;
+    state.cancelFeedback = flow.feedback.trim().slice(0, 1000) || null;
+    flow.step = 'done';
+    commit(null);
+    renderFlow();
+  }
+
+  // ---------- events ----------
+  function commit(msg){
+    save();
+    render();
+    if (msg) toast(msg);
+  }
+
+  var toastTimer = null;
+  function toast(msg){
+    var t = $('#toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ t.classList.remove('show'); }, 2600);
+  }
+
+  document.addEventListener('click', function(e){
+    var el = e.target.closest('[data-action]');
+    if (!el) return;
+    var a = el.dataset.action;
+    switch (a) {
+      case 'switch-plan':
+        state.pendingPlan = el.dataset.plan;
+        commit('Plan change scheduled for ' + fmt(state.periodEnd) + '.');
+        break;
+      case 'undo-plan':
+        state.pendingPlan = null;
+        commit('Plan change cancelled.');
+        break;
+      case 'pause':
+        state.status = 'paused';
+        state.pausedUntil = addMonths(state.periodEnd, Number(el.dataset.months));
+        commit('Paused until ' + fmt(state.pausedUntil) + '.');
+        break;
+      case 'resume':
+        state.status = 'active';
+        state.pausedUntil = null;
+        commit('Your subscription is active again.');
+        break;
+      case 'reactivate':
+        state.status = 'active';
+        state.cancelAt = null;
+        state.cancelReason = null;
+        state.cancelFeedback = null;
+        if (dlg.open) dlg.close();
+        commit('Welcome back. Your plan is active.');
+        break;
+      case 'update-payment':
+        toast('Payment method update opens here.');
+        break;
+      case 'open-cancel':
+        openFlow();
+        break;
+      case 'close-flow':
+        dlg.close();
+        break;
+      case 'flow-next':
+        flow.step = offersFor(flow.reason).length ? 'offer' : 'confirm';
+        renderFlow();
+        break;
+      case 'skip-to-confirm':
+      case 'to-confirm':
+        flow.step = 'confirm';
+        renderFlow();
+        break;
+      case 'back':
+        flow.step = (flow.step === 'confirm' && offersFor(flow.reason).length) ? 'offer' : 'reason';
+        renderFlow();
+        break;
+      case 'accept-offer':
+        acceptOffer(el.dataset.offer);
+        break;
+      case 'confirm-cancel':
+        confirmCancel();
+        break;
+      case 'keep':
+        dlg.close();
+        toast('Your subscription is unchanged.');
+        break;
+    }
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

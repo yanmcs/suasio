@@ -1,0 +1,11 @@
+{
+  "name": "suasio",
+  "description": "Fixes the product psychology AI gets wrong, such as invented reviews, fake scarcity and signup walls, using principles checked against the research",
+  "author": {
+    "name": "yanmcs",
+    "url": "https://github.com/yanmcs"
+  },
+  "homepage": "https://github.com/yanmcs/suasio",
+  "repository": "https://github.com/yanmcs/suasio",
+  "license": "MIT"
+}
