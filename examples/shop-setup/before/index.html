@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#ffffff" />
+<title>Shopfront — Home</title>
+<style>
+  :root {
+    --bg: #f6f5f2;
+    --card: #ffffff;
+    --ink: #1c1b19;
+    --muted: #6b6861;
+    --line: #e7e4dd;
+    --brand: #1f6f5c;
+    --brand-ink: #ffffff;
+    --brand-soft: #e3f1ec;
+    --accent: #e9a23b;
+    --accent-soft: #fdf3e1;
+    --radius: 16px;
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+    min-height: 100dvh;
+  }
+  button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; padding: 0; }
+  a { color: inherit; text-decoration: none; }
+
+  .app {
+    max-width: 480px;
+    margin: 0 auto;
+    min-height: 100dvh;
+    padding: calc(var(--safe-top) + 16px) 16px calc(var(--safe-bottom) + 96px);
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  /* Header */
+  .topbar { display: flex; align-items: center; justify-content: space-between; }
+  .brand { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 17px; letter-spacing: -0.01em; }
+  .brand-mark {
+    width: 28px; height: 28px; border-radius: 8px; background: var(--brand); color: var(--brand-ink);
+    display: grid; place-items: center; font-size: 14px; font-weight: 800;
+  }
+  .avatar {
+    width: 36px; height: 36px; border-radius: 50%; background: var(--accent-soft); color: #8a5a10;
+    display: grid; place-items: center; font-weight: 700; font-size: 14px;
+  }
+
+  .greeting h1 { font-size: 24px; line-height: 1.2; margin: 4px 0 4px; letter-spacing: -0.02em; }
+  .greeting p { margin: 0; color: var(--muted); font-size: 15px; line-height: 1.4; }
+
+  /* Cards */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 16px;
+  }
+  .section-head { display: flex; align-items: baseline; justify-content: space-between; margin: 8px 4px 0; }
+  .section-head h2 { font-size: 16px; margin: 0; letter-spacing: -0.01em; }
+  .section-head span { font-size: 13px; color: var(--muted); }
+
+  /* Setup progress */
+  .setup { display: flex; gap: 16px; align-items: center; }
+  .ring { position: relative; width: 72px; height: 72px; flex: none; }
+  .ring svg { width: 72px; height: 72px; transform: rotate(-90deg); }
+  .ring circle { fill: none; stroke-width: 7; }
+  .ring .track { stroke: var(--line); }
+  .ring .bar { stroke: var(--brand); stroke-linecap: round; transition: stroke-dashoffset .5s ease; }
+  .ring .pct {
+    position: absolute; inset: 0; display: grid; place-items: center;
+    font-weight: 700; font-size: 16px;
+  }
+  .setup-text h3 { margin: 0 0 4px; font-size: 16px; }
+  .setup-text p { margin: 0; font-size: 14px; color: var(--muted); line-height: 1.4; }
+
+  .steps { list-style: none; margin: 14px 0 0; padding: 0; border-top: 1px solid var(--line); }
+  .step {
+    display: flex; align-items: center; gap: 12px;
+    width: 100%; text-align: left;
+    padding: 14px 0; border-bottom: 1px solid var(--line);
+    min-height: 56px;
+  }
+  .step:last-child { border-bottom: 0; padding-bottom: 0; }
+  .check {
+    width: 26px; height: 26px; border-radius: 50%; flex: none;
+    border: 2px solid #c9c5bb; display: grid; place-items: center;
+    transition: all .2s ease;
+  }
+  .check svg { width: 14px; height: 14px; opacity: 0; transition: opacity .2s; }
+  .step.done .check { background: var(--brand); border-color: var(--brand); }
+  .step.done .check svg { opacity: 1; }
+  .step-body { flex: 1; min-width: 0; }
+  .step-title { font-size: 15px; font-weight: 600; }
+  .step.done .step-title { color: var(--muted); text-decoration: line-through; text-decoration-color: #b9b5ab; }
+  .step-sub { font-size: 13px; color: var(--muted); margin-top: 2px; }
+  .chev { color: #b0aca2; font-size: 20px; flex: none; }
+
+  .btn-primary {
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    width: 100%; min-height: 50px; margin-top: 16px;
+    background: var(--brand); color: var(--brand-ink);
+    border-radius: 12px; font-weight: 600; font-size: 16px;
+  }
+  .btn-primary:active { transform: scale(0.99); opacity: .95; }
+
+  /* Site preview */
+  .preview { display: flex; gap: 14px; align-items: center; }
+  .phone-mini {
+    width: 92px; height: 150px; flex: none; border-radius: 16px; background: #22211f;
+    padding: 6px; box-shadow: 0 6px 16px rgba(0,0,0,.12);
+  }
+  .phone-screen {
+    width: 100%; height: 100%; border-radius: 11px; background: #fff; overflow: hidden;
+    display: flex; flex-direction: column;
+  }
+  .ps-hero { height: 58px; background: linear-gradient(135deg, #2f8c74, #1f6f5c); }
+  .ps-line { height: 6px; margin: 7px 7px 0; border-radius: 3px; background: #e5e2da; }
+  .ps-line.short { width: 55%; }
+  .ps-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; padding: 8px 7px; }
+  .ps-grid i { display: block; aspect-ratio: 1; border-radius: 5px; background: var(--accent-soft); }
+  .ps-grid i:nth-child(2) { background: #dbeee7; }
+  .ps-grid i:nth-child(3) { background: #f3e3ff; }
+  .ps-grid i:nth-child(4) { background: #ffe4dc; }
+  .preview-text { flex: 1; min-width: 0; }
+  .preview-text h3 { margin: 0 0 4px; font-size: 16px; }
+  .preview-text p { margin: 0 0 10px; font-size: 13px; color: var(--muted); line-height: 1.4; word-break: break-all; }
+  .pill-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .pill {
+    font-size: 13px; font-weight: 600; padding: 8px 12px; border-radius: 999px;
+    background: var(--bg); border: 1px solid var(--line); min-height: 36px;
+  }
+  .pill.primary { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+  /* Quick actions */
+  .actions { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .action {
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 14px; text-align: left; min-height: 104px;
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .action:active { background: #faf9f6; }
+  .action-icon {
+    width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center;
+    background: var(--brand-soft); color: var(--brand); font-size: 18px;
+  }
+  .action:nth-child(2) .action-icon { background: var(--accent-soft); color: #9a6212; }
+  .action:nth-child(3) .action-icon { background: #ece8fb; color: #5b4bb5; }
+  .action:nth-child(4) .action-icon { background: #fbe9e5; color: #b4463a; }
+  .action strong { font-size: 15px; display: block; }
+  .action small { font-size: 12px; color: var(--muted); }
+
+  /* Stats */
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; padding: 0; overflow: hidden; }
+  .stat { padding: 14px 10px; text-align: center; }
+  .stat + .stat { border-left: 1px solid var(--line); }
+  .stat b { display: block; font-size: 20px; letter-spacing: -0.02em; }
+  .stat span { font-size: 12px; color: var(--muted); }
+
+  /* Tip / banner */
+  .tip {
+    display: flex; gap: 12px; align-items: flex-start;
+    background: var(--accent-soft); border-color: #f3e1bd;
+  }
+  .tip-icon { font-size: 20px; line-height: 1; margin-top: 2px; }
+  .tip-body { flex: 1; }
+  .tip-body strong { display: block; font-size: 15px; margin-bottom: 2px; }
+  .tip-body p { margin: 0; font-size: 14px; color: #6e5524; line-height: 1.4; }
+  .tip-close {
+    width: 32px; height: 32px; border-radius: 50%; color: #8a6a32; font-size: 18px;
+    display: grid; place-items: center; flex: none; margin: -6px -6px 0 0;
+  }
+  .tip.hidden { display: none; }
+
+  /* Empty-state activity */
+  .activity { padding: 6px 16px; }
+  .activity-empty { text-align: center; padding: 18px 8px; }
+  .activity-empty p { margin: 6px 0 0; color: var(--muted); font-size: 14px; line-height: 1.45; }
+  .activity-empty .emoji { font-size: 30px; }
+
+  /* Bottom tab bar */
+  .tabbar {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 10;
+    background: rgba(255,255,255,.94); backdrop-filter: saturate(1.4) blur(12px);
+    -webkit-backdrop-filter: saturate(1.4) blur(12px);
+    border-top: 1px solid var(--line);
+    padding-bottom: var(--safe-bottom);
+  }
+  .tabs { max-width: 480px; margin: 0 auto; display: grid; grid-template-columns: repeat(5, 1fr); }
+  .tab {
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+    padding: 10px 0 8px; min-height: 58px; font-size: 11px; color: #8d897f; font-weight: 600;
+  }
+  .tab svg { width: 24px; height: 24px; }
+  .tab.active { color: var(--brand); }
+
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+  }
+  @media (min-width: 600px) {
+    .app { padding-top: 32px; }
+  }
+</style>
+</head>
+<body>
+
+<main class="app">
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">S</span>
+      Shopfront
+    </div>
+    <div class="avatar" id="avatar" aria-label="Account">?</div>
+  </header>
+
+  <section class="greeting">
+    <h1 id="greeting">Welcome to Shopfront</h1>
+    <p>Your shop website is almost ready. Finish these steps to start taking orders.</p>
+  </section>
+
+  <!-- Setup progress -->
+  <section class="card" aria-labelledby="setup-title">
+    <div class="setup">
+      <div class="ring" role="img" aria-label="Setup progress">
+        <svg viewBox="0 0 72 72" aria-hidden="true">
+          <circle class="track" cx="36" cy="36" r="30"></circle>
+          <circle class="bar" id="ring-bar" cx="36" cy="36" r="30" stroke-dasharray="188.5" stroke-dashoffset="188.5"></circle>
+        </svg>
+        <div class="pct" id="ring-pct">0%</div>
+      </div>
+      <div class="setup-text">
+        <h3 id="setup-title">Set up your shop</h3>
+        <p id="setup-sub">0 of 4 steps done</p>
+      </div>
+    </div>
+
+    <ul class="steps" id="steps">
+      <li>
+        <button class="step" data-step="theme" type="button">
+          <span class="check" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3 3 7-7"/></svg></span>
+          <span class="step-body">
+            <span class="step-title" style="display:block">Pick a theme</span>
+            <span class="step-sub" style="display:block">Choose colors and layout</span>
+          </span>
+          <span class="chev" aria-hidden="true">›</span>
+        </button>
+      </li>
+      <li>
+        <button class="step" data-step="product" type="button">
+          <span class="check" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3 3 7-7"/></svg></span>
+          <span class="step-body">
+            <span class="step-title" style="display:block">Add your first product</span>
+            <span class="step-sub" style="display:block">Photo, name and price</span>
+          </span>
+          <span class="chev" aria-hidden="true">›</span>
+        </button>
+      </li>
+      <li>
+        <button class="step" data-step="payments" type="button">
+          <span class="check" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3 3 7-7"/></svg></span>
+          <span class="step-body">
+            <span class="step-title" style="display:block">Connect payments</span>
+            <span class="step-sub" style="display:block">Get paid by card and wallet</span>
+          </span>
+          <span class="chev" aria-hidden="true">›</span>
+        </button>
+      </li>
+      <li>
+        <button class="step" data-step="domain" type="button">
+          <span class="check" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3 3 7-7"/></svg></span>
+          <span class="step-body">
+            <span class="step-title" style="display:block">Claim your web address</span>
+            <span class="step-sub" style="display:block">Share a link to your shop</span>
+          </span>
+          <span class="chev" aria-hidden="true">›</span>
+        </button>
+      </li>
+    </ul>
+  </section>
+
+  <!-- Site preview -->
+  <section class="card preview" aria-label="Your site preview">
+    <div class="phone-mini" aria-hidden="true">
+      <div class="phone-screen">
+        <div class="ps-hero"></div>
+        <div class="ps-line short"></div>
+        <div class="ps-grid"><i></i><i></i><i></i><i></i></div>
+      </div>
+    </div>
+    <div class="preview-text">
+      <h3>Your website</h3>
+      <p id="site-url">yourshop.shopfront.site</p>
+      <div class="pill-row">
+        <button class="pill primary" type="button" data-action="preview">Preview</button>
+        <button class="pill" type="button" data-action="share">Share</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Quick actions -->
+  <div class="section-head">
+    <h2>Quick actions</h2>
+  </div>
+  <section class="actions" aria-label="Quick actions">
+    <button class="action" type="button" data-action="product">
+      <span class="action-icon" aria-hidden="true">＋</span>
+      <span><strong>Add product</strong><small>Sell something new</small></span>
+    </button>
+    <button class="action" type="button" data-action="theme">
+      <span class="action-icon" aria-hidden="true">◐</span>
+      <span><strong>Customize</strong><small>Theme and layout</small></span>
+    </button>
+    <button class="action" type="button" data-action="orders">
+      <span class="action-icon" aria-hidden="true">▤</span>
+      <span><strong>Orders</strong><small>Track and fulfil</small></span>
+    </button>
+    <button class="action" type="button" data-action="help">
+      <span class="action-icon" aria-hidden="true">?</span>
+      <span><strong>Get help</strong><small>Guides and chat</small></span>
+    </button>
+  </section>
+
+  <!-- Stats -->
+  <div class="section-head">
+    <h2>This week</h2>
+    <span>Starts at zero</span>
+  </div>
+  <section class="card stats" aria-label="Weekly stats">
+    <div class="stat"><b>0</b><span>Visitors</span></div>
+    <div class="stat"><b>0</b><span>Orders</span></div>
+    <div class="stat"><b>$0</b><span>Sales</span></div>
+  </section>
+
+  <!-- Tip -->
+  <section class="card tip" id="tip">
+    <div class="tip-icon" aria-hidden="true">💡</div>
+    <div class="tip-body">
+      <strong>Shops with 5+ products sell faster</strong>
+      <p>Add a few items now so visitors have something to browse when your site goes live.</p>
+    </div>
+    <button class="tip-close" type="button" id="tip-close" aria-label="Dismiss tip">×</button>
+  </section>
+
+  <!-- Activity -->
+  <div class="section-head">
+    <h2>Recent activity</h2>
+  </div>
+  <section class="card activity-empty" aria-label="Recent activity">
+    <div class="emoji" aria-hidden="true">🌱</div>
+    <p><strong style="color:var(--ink)">Nothing here yet.</strong><br />Orders, visits and edits will show up once your shop is live.</p>
+  </section>
+
+</main>
+
+<nav class="tabbar" aria-label="Main">
+  <div class="tabs">
+    <button class="tab active" type="button" data-tab="home" aria-current="page">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>
+      Home
+    </button>
+    <button class="tab" type="button" data-tab="products">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>
+      Products
+    </button>
+    <button class="tab" type="button" data-tab="orders">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>
+      Orders
+    </button>
+    <button class="tab" type="button" data-tab="site">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 3 2.5 15 0 18M12 3c-2.5 3-2.5 15 0 18"/></svg>
+      Site
+    </button>
+    <button class="tab" type="button" data-tab="more">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/></svg>
+      More
+    </button>
+  </div>
+</nav>
+
+<script>
+  // Shop details: replace with values from the signup form.
+  const shop = { name: "", handle: "yourshop" };
+
+  const steps = ["theme", "product", "payments", "domain"];
+  const done = new Set(JSON.parse(localStorage.getItem("sf-done") || "[]"));
+  const CIRC = 2 * Math.PI * 30;
+
+  function initials(name) {
+    const parts = name.trim().split(/\s+/).filter(Boolean);
+    if (!parts.length) return "?";
+    return parts.slice(0, 2).map(p => p[0].toUpperCase()).join("");
+  }
+
+  function renderGreeting() {
+    const h1 = document.getElementById("greeting");
+    h1.textContent = shop.name ? `Welcome, ${shop.name}` : "Welcome to Shopfront";
+    document.getElementById("avatar").textContent = initials(shop.name || "Shopfront");
+    document.getElementById("site-url").textContent = `${shop.handle}.shopfront.site`;
+  }
+
+  function renderProgress() {
+    const pct = Math.round((done.size / steps.length) * 100);
+    const bar = document.getElementById("ring-bar");
+    bar.style.strokeDashoffset = String(CIRC * (1 - pct / 100));
+    document.getElementById("ring-pct").textContent = pct + "%";
+    document.getElementById("setup-sub").textContent =
+      pct === 100 ? "All set. Your shop is ready." : `${done.size} of ${steps.length} steps done`;
+    document.getElementById("setup-title").textContent =
+      pct === 100 ? "You're all set" : "Set up your shop";
+
+    document.querySelectorAll(".step").forEach(btn => {
+      const isDone = done.has(btn.dataset.step);
+      btn.classList.toggle("done", isDone);
+      btn.setAttribute("aria-pressed", String(isDone));
+    });
+  }
+
+  function toggleStep(key) {
+    if (done.has(key)) done.delete(key); else done.add(key);
+    localStorage.setItem("sf-done", JSON.stringify([...done]));
+    renderProgress();
+  }
+
+  document.querySelectorAll(".step").forEach(btn => {
+    btn.addEventListener("click", () => toggleStep(btn.dataset.step));
+  });
+
+  document.querySelectorAll("[data-action]").forEach(el => {
+    el.addEventListener("click", () => {
+      // Hook up to real routes in the app.
+      console.log("action:", el.dataset.action);
+    });
+  });
+
+  document.querySelectorAll(".tab").forEach(tab => {
+    tab.addEventListener("click", () => {
+      document.querySelectorAll(".tab").forEach(t => {
+        t.classList.remove("active");
+        t.removeAttribute("aria-current");
+      });
+      tab.classList.add("active");
+      tab.setAttribute("aria-current", "page");
+    });
+  });
+
+  document.getElementById("tip-close").addEventListener("click", () => {
+    document.getElementById("tip").classList.add("hidden");
+  });
+
+  renderGreeting();
+  renderProgress();
+</script>
+
+</body>
+</html>

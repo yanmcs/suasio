@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FBF7F0">
+<title>Fretwise · Today</title>
+<style>
+:root{
+  --cream:#FBF7F0; --paper:#FFFFFF; --ink:#1F1A15; --ink-2:#5B5148; --ink-3:#8E8276;
+  --line:#EBE3D6; --amber:#D98B1F; --amber-soft:#FBEBCF;
+  --sage:#4F8266; --sage-soft:#DDEBE2;
+  --rust:#B4553A; --rust-soft:#F6E2DB;
+  --radius:20px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--cream);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+body{min-height:100vh;min-height:100dvh;display:flex;justify-content:center}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px;border-radius:12px}
+
+.app{width:100%;max-width:430px;min-height:100dvh;padding:env(safe-area-inset-top) 18px calc(40px + env(safe-area-inset-bottom));}
+
+/* Header */
+.top{display:flex;align-items:flex-start;justify-content:space-between;padding:22px 2px 18px}
+.date{font-size:13px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-3)}
+.greet{font-size:28px;font-weight:750;letter-spacing:-.02em;margin-top:4px;line-height:1.15}
+.avatar{width:44px;height:44px;border-radius:50%;background:var(--ink);color:var(--cream);display:grid;place-items:center;font-weight:700;font-size:16px;flex:none}
+.avatar svg{width:22px;height:22px}
+
+/* Cards */
+.card{background:var(--paper);border-radius:var(--radius);padding:20px;box-shadow:0 1px 0 rgba(31,26,21,.04),0 8px 24px -16px rgba(31,26,21,.18);margin-bottom:14px}
+h2{font-size:19px;font-weight:700;letter-spacing:-.01em;line-height:1.25}
+.eyebrow{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);margin-bottom:8px}
+.muted{color:var(--ink-2);font-size:15px;line-height:1.45;margin-top:6px}
+
+/* Streak */
+.streak-top{display:flex;align-items:center;gap:14px}
+.streak-num{font-size:44px;font-weight:800;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}
+.streak-num small{display:block;font-size:12px;font-weight:600;letter-spacing:.02em;color:var(--ink-3);margin-top:6px}
+.streak-copy{flex:1}
+.run{display:flex;gap:4px;margin-top:20px;height:26px}
+.cell{flex:1;border-radius:7px;background:var(--sage)}
+.cell.missed{background:var(--rust-soft);border:1.5px dashed var(--rust)}
+.cell.today{background:transparent;border:2px solid var(--amber)}
+.run-labels{display:flex;justify-content:space-between;font-size:12px;color:var(--ink-3);margin-top:8px;font-variant-numeric:tabular-nums}
+.legend{display:flex;gap:14px;margin-top:12px;font-size:12px;color:var(--ink-2);flex-wrap:wrap}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+.stats b{display:block;font-size:18px;font-weight:750;font-variant-numeric:tabular-nums}
+.stats span{font-size:12px;color:var(--ink-3);line-height:1.3;display:block;margin-top:2px}
+
+/* Today */
+.today{background:var(--ink);color:var(--cream)}
+.today .eyebrow{color:#B9AE9F}
+.today h2{font-size:24px}
+.plan{list-style:none;margin:18px 0 20px;display:grid;gap:10px}
+.plan li{display:flex;gap:12px;align-items:flex-start;background:rgba(251,247,240,.07);border-radius:14px;padding:12px 14px}
+.plan li[hidden]{display:none}
+.plan .n{width:26px;height:26px;border-radius:50%;background:var(--amber);color:var(--ink);font-weight:800;font-size:13px;display:grid;place-items:center;flex:none;margin-top:1px}
+.plan b{display:block;font-size:16px;font-weight:650;line-height:1.3}
+.plan small{display:block;font-size:13px;color:#C9BFB1;margin-top:3px;line-height:1.35}
+.btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;border-radius:16px;font-size:17px;font-weight:700}
+.btn.primary{background:var(--amber);color:var(--ink)}
+.btn.primary:active{transform:scale(.98)}
+.btn.ghost{min-height:44px;font-size:15px;font-weight:600;color:#D8CEBF;margin-top:6px}
+.today :focus-visible{outline-color:var(--cream)}
+
+/* Lessons */
+.sec-head{display:flex;justify-content:space-between;align-items:baseline;margin:28px 2px 10px}
+.sec-head h2{font-size:22px}
+.sec-head span{font-size:14px;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.bar{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin:0 2px 14px}
+.bar i{display:block;height:100%;background:var(--sage);border-radius:99px;transition:width .4s ease}
+.search{display:flex;align-items:center;gap:8px;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:0 14px;min-height:46px}
+.search svg{width:18px;height:18px;color:var(--ink-3);flex:none}
+.search input{border:0;outline:0;background:transparent;width:100%;font-size:16px}
+.search input::placeholder{color:var(--ink-3)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:12px 2px 6px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;min-height:36px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:var(--paper);font-size:14px;font-weight:600;color:var(--ink-2)}
+.chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--cream)}
+
+.lessons{list-style:none;margin-top:8px;background:var(--paper);border-radius:var(--radius);overflow:hidden;box-shadow:0 1px 0 rgba(31,26,21,.04),0 8px 24px -16px rgba(31,26,21,.18)}
+.lesson{display:flex;align-items:center;border-top:1px solid var(--line)}
+.lesson:first-child{border-top:0}
+.pick{flex:1;display:flex;align-items:center;gap:12px;text-align:left;padding:14px 8px 14px 16px;min-height:64px;border-radius:0}
+.num{width:30px;font-size:14px;font-weight:700;color:var(--ink-3);font-variant-numeric:tabular-nums;flex:none}
+.info{min-width:0}
+.info b{display:block;font-size:16px;font-weight:600;line-height:1.3}
+.info small{display:block;font-size:13px;color:var(--ink-3);margin-top:3px}
+.lesson.done .info b{color:var(--ink-3);text-decoration:line-through;text-decoration-color:#CFC5B7}
+.lesson.next{background:var(--amber-soft)}
+.lesson.next .pick{padding-left:16px}
+.tag{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;background:var(--ink);color:var(--cream);border-radius:6px;padding:3px 6px;margin-left:6px;vertical-align:2px}
+.tick{width:44px;height:44px;margin-right:8px;border-radius:50%;display:grid;place-items:center;flex:none;border:2px solid #D6CCBD;color:transparent}
+.tick svg{width:18px;height:18px}
+.lesson.done .tick{background:var(--sage);border-color:var(--sage);color:#fff}
+.empty{padding:28px 16px;text-align:center;color:var(--ink-3);font-size:15px}
+.foot{font-size:12px;color:var(--ink-3);text-align:center;margin-top:18px;line-height:1.5}
+
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:var(--ink);color:var(--cream);padding:12px 18px;border-radius:14px;font-size:15px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;max-width:calc(100% - 40px);text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main class="app">
+
+  <header class="top">
+    <div>
+      <p class="date" id="date"></p>
+      <h1 class="greet" id="greet">Good day</h1>
+    </div>
+    <button class="avatar" aria-label="Open profile">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+    </button>
+  </header>
+
+  <!-- Streak -->
+  <section class="card" aria-labelledby="streak-title">
+    <div class="streak-top">
+      <div class="streak-num">0<small>day streak</small></div>
+      <div class="streak-copy">
+        <h2 id="streak-title">Your 14-day streak ended yesterday</h2>
+        <p class="muted">You missed yesterday. That happens. One session today starts your next streak.</p>
+      </div>
+    </div>
+    <div class="run" id="run" role="img" aria-label="Last 16 days: 14 practised, yesterday missed, today open"></div>
+    <div class="run-labels"><span id="run-from"></span><span>Today</span></div>
+    <div class="stats">
+      <div><b>14</b><span>best streak</span></div>
+      <div><b>62/100</b><span>minutes this week</span></div>
+      <div><b id="done-stat">12</b><span>lessons done</span></div>
+    </div>
+  </section>
+
+  <!-- Today's session -->
+  <section class="card today" aria-labelledby="today-title">
+    <p class="eyebrow">Today's session · <span id="total-min">28</span> min</p>
+    <h2 id="today-title">Pick up with one short session</h2>
+    <ol class="plan">
+      <li><span class="n">1</span><div><b>Warm-up: chord changes</b><small>Em → Am → E at 60 BPM · 10 min</small></div></li>
+      <li id="plan-lesson"><span class="n">2</span><div><b id="next-title"></b><small id="next-meta"></small></div></li>
+    </ol>
+    <button class="btn primary" id="start">Start session</button>
+    <button class="btn ghost" id="short" aria-pressed="false">Only have 10 minutes?</button>
+  </section>
+
+  <!-- Lessons -->
+  <section id="lessons" aria-labelledby="lessons-title">
+    <div class="sec-head">
+      <h2 id="lessons-title">Lessons</h2>
+      <span id="progress-count">12 of 48 done</span>
+    </div>
+    <div class="bar" aria-hidden="true"><i id="bar"></i></div>
+
+    <label class="search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="q" type="search" placeholder="Search 48 lessons" aria-label="Search lessons" autocomplete="off">
+    </label>
+
+    <div class="chips" id="chips" role="group" aria-label="Filter by category"></div>
+
+    <ul class="lessons" id="list"></ul>
+    <p class="foot">Tap a lesson to make it today's focus. Tap the circle to mark it done.</p>
+  </section>
+
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  // [title, category, level, minutes] — lesson number is the array position + 1
+  const LESSONS = [
+    ["Posture and hand position","Fundamentals","Beginner",8],
+    ["Tuning by ear","Fundamentals","Beginner",10],
+    ["Reading tab","Fundamentals","Beginner",10],
+    ["Open chords: Em and Am","Chords","Beginner",12],
+    ["Down-up strumming patterns","Rhythm","Beginner",10],
+    ["Open chords: E, A and D","Chords","Beginner",14],
+    ["Chord changes at 60 BPM","Chords","Beginner",12],
+    ["Clean fretting: finger pressure","Technique","Beginner",10],
+    ["Alternate picking basics","Technique","Beginner",12],
+    ["Four-beat strum with a metronome","Rhythm","Beginner",10],
+    ["A minor pentatonic, box 1","Scales","Beginner",15],
+    ["Palm muting","Technique","Beginner",10],
+    ["Barre chords: F major","Chords","Intermediate",18],
+    ["Barre chords: B minor","Chords","Intermediate",18],
+    ["A minor pentatonic, box 2","Scales","Beginner",15],
+    ["Major pentatonic, box 1","Scales","Beginner",15],
+    ["Hammer-ons and pull-offs","Technique","Beginner",12],
+    ["Slides and bends","Technique","Intermediate",14],
+    ["Vibrato, slow and wide","Technique","Intermediate",12],
+    ["Sixteenth-note strumming","Rhythm","Intermediate",14],
+    ["Syncopation on beats 2 and 4","Rhythm","Intermediate",12],
+    ["Dotted-eighth feel","Rhythm","Intermediate",12],
+    ["Ear training: intervals","Ear training","Intermediate",10],
+    ["Ear training: matching the root","Ear training","Beginner",8],
+    ["Ear training: chord qualities","Ear training","Intermediate",12],
+    ["Song: intro to Knockin' on Heaven's Door","Songs","Beginner",20],
+    ["Song: strumming for Wonderwall","Songs","Beginner",20],
+    ["Song: Smoke on the Water riff","Songs","Beginner",15],
+    ["Song: Blackbird fingerpicking","Songs","Intermediate",25],
+    ["Fingerstyle: p-i-m-a basics","Technique","Intermediate",15],
+    ["Travis picking pattern 1","Technique","Intermediate",18],
+    ["Major scale, position 1","Scales","Beginner",15],
+    ["Natural minor scale","Scales","Intermediate",12],
+    ["Modes intro: Dorian","Scales","Advanced",20],
+    ["Diatonic chords in G","Chords","Intermediate",15],
+    ["Dominant 7th chords","Chords","Intermediate",14],
+    ["Maj7 and m7 voicings","Chords","Advanced",18],
+    ["ii–V–I in open position","Chords","Advanced",25],
+    ["Chord melody: Autumn Leaves","Songs","Advanced",30],
+    ["Sweep picking intro","Technique","Advanced",20],
+    ["Economy picking","Technique","Advanced",18],
+    ["Tapping basics","Technique","Intermediate",15],
+    ["Blues shuffle rhythm","Rhythm","Intermediate",15],
+    ["Funk muted 16th strums","Rhythm","Advanced",18],
+    ["Reading standard notation, positions 1–5","Fundamentals","Intermediate",20],
+    ["Improvising over a 12-bar blues","Songs","Advanced",25],
+    ["Capo and transposing","Fundamentals","Beginner",8],
+    ["String bending in tune","Technique","Intermediate",12]
+  ];
+  const CATS = ["All","Fundamentals","Chords","Rhythm","Technique","Scales","Songs","Ear training"];
+  const WARMUP_MIN = 10;
+  const KEY = "fretwise-home-v1";
+
+  // ---- state ----
+  const saved = (() => { try { return JSON.parse(localStorage.getItem(KEY)); } catch (e) { return null; } })();
+  const state = saved || { done: Array.from({ length: 12 }, (_, i) => i + 1), next: 13 };
+  let filter = "All", query = "", shortMode = false;
+
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
+  const doneSet = () => new Set(state.done);
+  const firstUndone = () => { const d = doneSet(); for (let i = 1; i <= LESSONS.length; i++) if (!d.has(i)) return i; return null; };
+
+  // ---- header & streak (dates are relative to today) ----
+  const now = new Date();
+  const fmt = (d, o) => d.toLocaleDateString("en-US", o);
+  const hour = now.getHours();
+  document.getElementById("greet").textContent = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
+  document.getElementById("date").textContent = fmt(now, { weekday: "long", month: "short", day: "numeric" });
+
+  const run = document.getElementById("run");
+  let startDay = null;
+  for (let off = -15; off <= 0; off++) {
+    const d = new Date(now); d.setDate(now.getDate() + off);
+    if (off === -15) startDay = d;
+    const c = document.createElement("span");
+    let label;
+    if (off === 0) { c.className = "cell today"; label = "Today, not yet practised"; }
+    else if (off === -1) { c.className = "cell missed"; label = "Missed"; }
+    else { c.className = "cell"; label = "Practised"; }
+    c.title = fmt(d, { month: "short", day: "numeric" }) + ": " + label;
+    run.appendChild(c);
+  }
+  document.getElementById("run-from").textContent = fmt(startDay, { month: "short", day: "numeric" });
+
+  document.getElementById("done-stat").textContent = state.done.length;
+
+  // ---- today's plan ----
+  function renderToday() {
+    const lesson = LESSONS[state.next - 1];
+    const total = shortMode ? WARMUP_MIN : WARMUP_MIN + lesson[3];
+    document.getElementById("total-min").textContent = total;
+    document.getElementById("plan-lesson").hidden = shortMode;
+    document.getElementById("next-title").textContent = state.next + ". " + lesson[0];
+    document.getElementById("next-meta").textContent = lesson[1] + " · " + lesson[2] + " · " + lesson[3] + " min";
+    const s = document.getElementById("short");
+    s.setAttribute("aria-pressed", String(shortMode));
+    s.textContent = shortMode ? "Back to full session" : "Only have 10 minutes?";
+  }
+
+  // ---- lessons ----
+  function renderChips() {
+    const wrap = document.getElementById("chips");
+    wrap.innerHTML = "";
+    CATS.forEach(c => {
+      const b = document.createElement("button");
+      b.className = "chip";
+      b.textContent = c;
+      b.setAttribute("aria-pressed", String(c === filter));
+      b.addEventListener("click", () => { filter = c; renderChips(); renderList(); });
+      wrap.appendChild(b);
+    });
+  }
+
+  const CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5L20 7"/></svg>';
+
+  function renderList() {
+    const list = document.getElementById("list");
+    const d = doneSet();
+    const q = query.trim().toLowerCase();
+    list.innerHTML = "";
+    let count = 0;
+    LESSONS.forEach((l, i) => {
+      const id = i + 1;
+      if (filter !== "All" && l[1] !== filter) return;
+      if (q && !(l[0].toLowerCase().includes(q) || l[1].toLowerCase().includes(q))) return;
+      count++;
+      const li = document.createElement("li");
+      const isDone = d.has(id), isNext = id === state.next;
+      li.className = "lesson" + (isDone ? " done" : "") + (isNext ? " next" : "");
+      li.innerHTML =
+        '<button class="pick" aria-label="Set lesson ' + id + ' as today\'s focus: ' + l[0].replace(/"/g, "&quot;") + '">' +
+          '<span class="num">' + id + '</span>' +
+          '<span class="info"><b>' + l[0] + (isNext ? '<span class="tag">Next</span>' : '') + '</b>' +
+          '<small>' + l[1] + ' · ' + l[2] + ' · ' + l[3] + ' min</small></span>' +
+        '</button>' +
+        '<button class="tick" aria-label="' + (isDone ? "Mark lesson " + id + " not done" : "Mark lesson " + id + " done") + '" aria-pressed="' + isDone + '">' + CHECK + '</button>';
+      li.querySelector(".pick").addEventListener("click", () => {
+        state.next = id; save(); renderToday(); renderList();
+        showToast("Today's focus: lesson " + id);
+      });
+      li.querySelector(".tick").addEventListener("click", () => {
+        const set = doneSet();
+        if (set.has(id)) set.delete(id); else set.add(id);
+        state.done = [...set].sort((a, b) => a - b);
+        if (set.has(state.next)) { const nx = firstUndone(); if (nx) state.next = nx; }
+        save(); renderAll();
+      });
+      list.appendChild(li);
+    });
+    if (!count) {
+      const li = document.createElement("li");
+      li.className = "empty";
+      li.textContent = "No lessons match. Try another search or filter.";
+      list.appendChild(li);
+    }
+  }
+
+  function renderProgress() {
+    const n = state.done.length;
+    document.getElementById("progress-count").textContent = n + " of " + LESSONS.length + " done";
+    document.getElementById("bar").style.width = (n / LESSONS.length * 100).toFixed(1) + "%";
+    document.getElementById("done-stat").textContent = n;
+  }
+
+  function renderAll() { renderToday(); renderProgress(); renderList(); }
+
+  // ---- toast ----
+  let toastTimer;
+  function showToast(msg) {
+    const t = document.getElementById("toast");
+    t.textContent = msg; t.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove("show"), 1800);
+  }
+
+  // ---- events ----
+  document.getElementById("short").addEventListener("click", () => { shortMode = !shortMode; renderToday(); });
+  document.getElementById("start").addEventListener("click", () => {
+    showToast(shortMode ? "Short session: warm-up first" : "Session started. Good luck!");
+  });
+  document.getElementById("q").addEventListener("input", e => { query = e.target.value; renderList(); });
+
+  renderChips();
+  renderAll();
+})();
+</script>
+</body>
+</html>

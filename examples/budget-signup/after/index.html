@@ -60,6 +60,20 @@ input[type=range]{padding:0;accent-color:var(--brand);height:28px;border:0;backg
 .alloc{font-size:14px;font-weight:600;color:var(--muted)}
 .alloc.good{color:var(--brand)} .alloc.bad{color:var(--danger)}
 
+/* Start */
+.money select{font:inherit;font-weight:700;font-size:16px;color:var(--muted);background:transparent;border:0;border-right:1px solid var(--line);padding:12px 8px 12px 0;cursor:pointer}
+.money select:focus{outline:none;color:var(--ink)}
+.field{display:grid;gap:6px}
+.card .safe{padding:14px 16px;gap:2px}
+.card .safe .num{font-size:46px;overflow-wrap:anywhere}
+.card .safe p{font-size:14px}
+.rating{text-align:center;font-size:14px;margin-top:14px}
+.rating b{color:var(--ink)}
+.start-more{margin-top:24px}
+.quote{margin:0}
+.quote footer{color:var(--muted);font-size:14px;margin-top:6px}
+.btn.outline{background:transparent;color:var(--ink);border:1px solid var(--line)}
+
 /* Home */
 .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;gap:12px}
 .greet{color:var(--muted);font-size:14px;margin:0}
@@ -94,21 +108,8 @@ input[type=range]{padding:0;accent-color:var(--brand);height:28px;border:0;backg
 .ach span.on{border:1px solid var(--brand);background:var(--brand-soft);color:var(--ink)}
 .ach span.on::before{content:"\2713\00a0";color:var(--brand)}
 .next{background:var(--warn-soft);border-radius:var(--radius);padding:16px;font-size:15px}
-.toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,160%);background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:12px;font-weight:600;font-size:15px;max-width:calc(100vw - 32px);transition:transform .3s ease;text-align:center;z-index:10}
-.toast.show{transform:translate(-50%,0)}
-.result{background:var(--brand-soft);border-radius:12px;padding:14px 16px;display:grid;gap:2px}
-.result .label{font-size:14px;font-weight:600}
-.result .num{font-size:44px;font-weight:800;letter-spacing:-.035em;line-height:1.1}
-.result.example .num{color:var(--muted)}
-.split summary{cursor:pointer;font-size:14px;font-weight:600;padding:6px 0}
-.split .rows{display:grid;gap:14px;padding-top:10px}
-.split:not([open]) + .alloc:not(.bad){display:none}
-.btn.second{background:transparent;color:var(--ink);border:1px solid var(--line)}
-.toast:empty{display:none}
-.btn.ghost.small{white-space:nowrap;font-size:14px;padding:4px 0}
-.title-row{display:flex;justify-content:space-between;align-items:center;gap:12px}
-.actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px}
-.try{font-size:18px;margin:0}
+.toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,160%);background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:12px;font-weight:600;font-size:15px;max-width:calc(100vw - 32px);transition:transform .3s ease,visibility .3s;visibility:hidden;text-align:center;z-index:10}
+.toast.show{visibility:visible;transform:translate(-50%,0)}
 </style>
 </head>
 <body data-stage="">
@@ -116,19 +117,58 @@ input[type=range]{padding:0;accent-color:var(--brand);height:28px;border:0;backg
 <div id="toast" class="toast" role="status"></div>
 
 <script>
-// Separate key so this preview never touches real data. Change back to 'pocketwise.v1' when merging.
-const KEY = 'pocketwise.preview.v1';
+/* SAMPLE: everything in this object is invented. Replace each value with a real one before launch.
+   showSamples: false hides all of it and leaves a tidy page. */
+const SAMPLES = {
+  showSamples: true,
+  terms: 'Free, no card needed.',            // SAMPLE: confirm what Pocketwise costs
+  rating: { score: '4.6', count: 138 },      // SAMPLE: real average and number of reviews
+  quote: {                                   // SAMPLE: real quote, with written permission
+    text: 'I check the number before I order lunch. That’s the whole habit, and it stuck.',
+    by: 'Nadia R., teaching assistant'
+  }
+};
 
-// SAMPLE: what an account gives people. Accounts have no server yet, so this is not true today.
-const ACCOUNT_BENEFIT = 'Create a free account to open it on your other devices and keep it if you lose this one.';
+const KEY = 'pocketwise.v1';
 
-// Example income shown until the person types their own. The daily figure is calculated from it.
-const EXAMPLE_INCOME = 4000;
+/* ---------- currency: detected, and always changeable on the first screen ---------- */
+const CURRENCIES = ['USD', 'EUR', 'GBP', 'CAD', 'AUD', 'NZD', 'BRL', 'MXN', 'INR', 'JPY', 'CHF', 'SEK', 'NOK', 'DKK', 'PLN', 'ZAR', 'SGD'];
+const EXAMPLE_INCOME = { BRL: 5000, MXN: 20000, INR: 60000, JPY: 300000, SEK: 30000, NOK: 35000, DKK: 28000, PLN: 7000, ZAR: 25000 };
+const exampleIncome = () => EXAMPLE_INCOME[state.currency] || 4000;
+const ZONES = {
+  USD: 'America/New_York America/Detroit America/Chicago America/Denver America/Phoenix America/Los_Angeles America/Anchorage Pacific/Honolulu',
+  CAD: 'America/Toronto America/Vancouver America/Edmonton America/Winnipeg America/Regina America/Halifax America/St_Johns',
+  MXN: 'America/Mexico_City America/Monterrey America/Tijuana America/Cancun',
+  BRL: 'America/Sao_Paulo America/Bahia America/Fortaleza America/Recife America/Belem America/Manaus America/Cuiaba America/Campo_Grande America/Maceio America/Porto_Velho America/Rio_Branco',
+  GBP: 'Europe/London Europe/Belfast',
+  EUR: 'Europe/Madrid Atlantic/Canary Europe/Lisbon Europe/Paris Europe/Berlin Europe/Rome Europe/Amsterdam Europe/Brussels Europe/Vienna Europe/Dublin Europe/Helsinki Europe/Athens Europe/Luxembourg Europe/Malta Europe/Bratislava Europe/Ljubljana Europe/Zagreb Europe/Tallinn Europe/Riga Europe/Vilnius Asia/Nicosia',
+  CHF: 'Europe/Zurich', SEK: 'Europe/Stockholm', NOK: 'Europe/Oslo', DKK: 'Europe/Copenhagen', PLN: 'Europe/Warsaw',
+  AUD: 'Australia/Sydney Australia/Melbourne Australia/Brisbane Australia/Perth Australia/Adelaide Australia/Hobart Australia/Darwin',
+  NZD: 'Pacific/Auckland', INR: 'Asia/Kolkata Asia/Calcutta', JPY: 'Asia/Tokyo', ZAR: 'Africa/Johannesburg', SGD: 'Asia/Singapore'
+};
+// Returns null when the time zone isn't one we know, so the page never claims a match it didn't make.
+function detectCurrency() {
+  try {
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    return Object.keys(ZONES).find(c => ZONES[c].split(' ').includes(tz)) || null;
+  } catch (e) { return null; }
+}
+const currencyName = c => { try { return new Intl.DisplayNames('en', { type: 'currency' }).of(c); } catch (e) { return c; } };
+const symbol = () => new Intl.NumberFormat('en', { style: 'currency', currency: state.currency, currencyDisplay: 'narrowSymbol' })
+  .formatToParts(0).find(p => p.type === 'currency').value;
 
-const MONEY = n => new Intl.NumberFormat(undefined, { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(n || 0);
-const MONEY2 = n => new Intl.NumberFormat(undefined, { style: 'currency', currency: 'USD' }).format(n || 0);
+const money = (n, opts) => new Intl.NumberFormat(undefined, { style: 'currency', currency: state.currency, currencyDisplay: 'narrowSymbol', ...opts }).format(n || 0);
+const MONEY = n => money(n, { maximumFractionDigits: 0 });
+const MONEY2 = n => money(n);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const parseMoney = s => { const n = parseFloat(String(s).replace(/[^0-9.]/g, '')); return Number.isFinite(n) ? n : 0; };
+// Reads 4,000 and 4.000 as four thousand, and 12.50 and 12,50 as twelve and a half.
+const parseMoney = s => {
+  const t = String(s).replace(/[^0-9.,]/g, '');
+  const cents = t.match(/[.,](\d{1,2})$/);
+  const whole = (cents ? t.slice(0, -cents[0].length) : t).replace(/[.,]/g, '');
+  const n = parseFloat(whole + (cents ? '.' + cents[1] : ''));
+  return Number.isFinite(n) ? n : 0;
+};
 
 const DEFAULT_ENVS = () => [
   { id: 'rent',      name: 'Rent & bills',    emoji: '🏠', pct: 35, fixed: true },
@@ -146,13 +186,13 @@ const ACHIEVEMENTS = {
   under:  { title: 'Under every line',     hint: 'stay under in every envelope for a week' }
 };
 
-const fresh = () => ({ stage: 'start', user: null, accountPromptClosed: false, income: 0, startedAt: null, envs: DEFAULT_ENVS(), expenses: [], unlocked: {} });
+const fresh = () => ({ stage: 'signup', user: null, currency: detectCurrency() || 'USD', currencyDetected: !!detectCurrency(), income: 0, startedAt: null, envs: DEFAULT_ENVS(), expenses: [], unlocked: {} });
 
 let state = load() || fresh();
-// Anyone who stopped partway through the old signup or setup begins at the new first screen.
-if (state.stage === 'signup' || (state.stage === 'setup' && !state.startedAt)) state.stage = 'start';
+if (!state.currency) state.currency = 'USD'; // budgets saved before currencies existed were in dollars
+if (state.stage === 'setup' && !(state.income > 0)) state.stage = 'signup'; // income is asked first now
+let saveOpen = false;
 let selectedEnv = 'food';
-let envsBeforeEdit = null;
 let lastStage = null;
 
 function load() { try { return JSON.parse(localStorage.getItem(KEY)); } catch (e) { return null; } }
@@ -173,8 +213,6 @@ function prorate() {
   return (total - start.getDate() + 1) / total;
 }
 const envAmount = e => state.income * e.pct / 100 * prorate();
-// Same answer budgetStats() gives on day one: flexible share of income, spread over the month.
-const dailyFor = income => income * state.envs.filter(e => !e.save && !e.fixed).reduce((a, e) => a + e.pct, 0) / 100 / daysInMonth(now());
 const monthExpenses = () => state.expenses.filter(x => sameMonth(new Date(x.at), now()));
 const spent = id => monthExpenses().filter(x => x.env === id).reduce((a, x) => a + x.amount, 0);
 
@@ -196,6 +234,12 @@ function budgetStats() {
   return { total, left, budget, spentMonth, spentToday, remaining, safeToday, tomorrow, elapsed: n.getDate() / total };
 }
 
+// The same sum the home screen does on day one: flexible share of income, spread over the month.
+function previewToday(income) {
+  const flexPct = state.envs.filter(e => !e.save && !e.fixed).reduce((a, e) => a + e.pct, 0);
+  return income * flexPct / 100 / daysInMonth(now());
+}
+
 function checkUnlocks() {
   const newly = [];
   const unlock = (k, cond) => { if (!state.unlocked[k] && cond) { state.unlocked[k] = true; newly.push(ACHIEVEMENTS[k].title); } };
@@ -215,8 +259,66 @@ function toast(msg) {
 }
 
 /* ---------- screens ---------- */
-function envSliders(inc) {
-  return state.envs.map(e => `
+// First screen: one question, a real answer, no account. The account is offered on the home screen.
+function renderStart() {
+  const show = SAMPLES.showSamples;
+  const options = CURRENCIES.map(c => `<option value="${c}"${c === state.currency ? ' selected' : ''}>${c}</option>`).join('');
+  return `
+  <section>
+    <div class="brand">Pocketwise</div>
+    <h1>Know exactly what you can spend today.</h1>
+    <p class="lead">Type your monthly income and see your number. No account needed.</p>
+  </section>
+  <form class="card" data-form="start" novalidate>
+    <div class="field">
+      <label for="income">Monthly income (after tax)</label>
+      <div class="money">
+        <select id="currency" aria-label="Currency">${options}</select>
+        <input id="income" name="income" inputmode="decimal" autocomplete="off" aria-describedby="currency-hint start-error" value="${state.income || ''}">
+      </div>
+      <p class="hint" id="currency-hint"></p>
+      <p class="error" id="start-error" role="alert"></p>
+    </div>
+    <div class="safe" aria-live="polite">
+      <div class="label" id="preview-label"></div>
+      <div class="num" id="preview-num"></div>
+      <p id="preview-note"></p>
+    </div>
+    <button class="btn block" type="submit">Build my budget →</button>
+    <p class="fine">${show ? esc(SAMPLES.terms) + ' ' : ''}Your income stays on this device.</p>
+  </form>
+  ${show ? `<p class="muted rating"><span aria-hidden="true">★</span> <b>${esc(SAMPLES.rating.score)} out of 5</b> from ${SAMPLES.rating.count} reviews</p>` : ''}
+  <section class="start-more">
+    <ul class="perks">
+      <li>Quick setup, with sensible defaults</li>
+      <li>One safe-to-spend number, updated with every purchase</li>
+      <li>See where your money went, without a spreadsheet</li>
+    </ul>
+    ${show ? `<blockquote class="card quote"><div>“${esc(SAMPLES.quote.text)}”<footer>${esc(SAMPLES.quote.by)}</footer></div></blockquote>` : ''}
+  </section>`;
+}
+
+function updateStart() {
+  const incEl = document.getElementById('income');
+  if (!incEl) return;
+  const typed = parseMoney(incEl.value);
+  const income = typed || exampleIncome();
+  const pct = id => state.envs.find(e => e.id === id).pct;
+  const left = daysInMonth(now()) - now().getDate() + 1;
+  incEl.placeholder = new Intl.NumberFormat().format(exampleIncome());
+  document.getElementById('currency-hint').textContent = state.currencyDetected
+    ? `${currencyName(state.currency)}, set from your time zone.`
+    : currencyName(state.currency);
+  document.getElementById('preview-label').textContent = typed ? 'Safe to spend today' : 'Example: safe to spend today';
+  document.getElementById('preview-num').textContent = MONEY(previewToday(income));
+  document.getElementById('preview-note').textContent =
+    `After ${pct('rent')}% for rent and bills and ${pct('save')}% for savings. ` +
+    `${left} day${left === 1 ? '' : 's'} left in ${now().toLocaleDateString('en', { month: 'long' })}.`;
+}
+
+function renderSetup() {
+  const inc = state.income;
+  const rows = state.envs.map(e => `
     <div class="env-row">
       <div class="env-head">
         <span>${e.emoji} ${esc(e.name)}${e.save ? ' <span class="muted">(goal)</span>' : ''}</span>
@@ -224,75 +326,16 @@ function envSliders(inc) {
       </div>
       <input type="range" min="0" max="100" step="1" value="${e.pct}" data-env="${e.id}" aria-label="${esc(e.name)} share of income">
     </div>`).join('');
-}
-
-const incomeField = inc => `
-    <label>Monthly income (after tax)
-      <div class="money"><span>$</span><input id="income" name="income" inputmode="decimal" autocomplete="off" placeholder="${EXAMPLE_INCOME.toLocaleString()}" value="${inc || ''}"></div>
-    </label>`;
-
-// First screen: one question, and the answer appears as they type.
-function renderStart() {
   return `
-  <section>
-    <div class="brand">Pocketwise</div>
-    <h1>Know exactly what you can spend today.</h1>
-    <p class="lead">Enter your monthly income to get your number. No account needed.</p>
-  </section>
+  <button class="btn ghost" data-action="back" type="button">← Back</button>
+  <div class="step" style="margin-top:6px">Last step</div>
+  <h2>Split your ${MONEY(inc)} into envelopes</h2>
   <form class="card" data-form="setup" novalidate>
-    ${incomeField(state.income)}
-    <div class="result" id="result" aria-live="polite">
-      <div class="label" id="result-label"></div>
-      <div class="num" id="result-num"></div>
-      <p class="hint" id="result-why"></p>
-    </div>
-    <p class="error" id="setup-error" role="alert"></p>
-    <button class="btn block" id="setup-btn" type="submit">Start with this budget →</button>
-    <p class="fine">A rough figure is fine. It stays in this browser, and you can change it later.</p>
-    <details class="split">
-      <summary>Adjust rent, groceries, savings and other shares</summary>
-      <div class="rows">
-        <p class="hint">Anything over 100% comes out of "Everything else".</p>
-        ${envSliders(state.income)}
-      </div>
-    </details>
-    <p id="alloc" class="alloc"></p>
-  </form>`;
-}
-
-// Same controls, reached from the home screen once a budget exists.
-function renderSetup() {
-  return `
-  <button class="btn ghost" data-action="cancel-edit" type="button">← Back without saving</button>
-  <h2>Edit your budget</h2>
-  <form class="card" data-form="setup" novalidate>
-    ${incomeField(state.income)}
-    <p class="hint">Drag to adjust. Anything over 100% comes out of "Everything else".</p>
-    ${envSliders(state.income)}
+    <p class="hint">We've started you with a sensible split. Drag to adjust. Anything over 100% comes out of "Everything else".</p>
+    ${rows}
     <p id="alloc" class="alloc"></p>
     <p class="error" id="setup-error" role="alert"></p>
-    <button class="btn block" id="setup-btn" type="submit">Save changes</button>
-  </form>`;
-}
-
-function renderAccount() {
-  return `
-  <button class="btn ghost" data-action="home" type="button">← Back to my budget</button>
-  <h2>Create your account</h2>
-  <p class="lead">${ACCOUNT_BENEFIT}</p>
-  <form class="card" data-form="signup" novalidate>
-    <label>First name
-      <input name="name" autocomplete="given-name" maxlength="30" placeholder="Alex">
-    </label>
-    <label>Email
-      <input name="email" type="email" autocomplete="email" placeholder="you@example.com">
-    </label>
-    <label>Password
-      <input name="password" type="password" autocomplete="new-password" minlength="8" placeholder="At least 8 characters">
-    </label>
-    <p class="error" id="signup-error" role="alert"></p>
-    <button class="btn block" type="submit">Create account</button>
-    <p class="fine">Your budget and expenses stay as they are.</p>
+    <button class="btn block" id="setup-btn" type="submit">Show me my budget →</button>
   </form>`;
 }
 
@@ -309,7 +352,7 @@ function renderHome() {
   } else if (st.safeToday < 0) {
     hero = `<div class="safe">
       <div class="label">Safe to spend today</div>
-      <div class="num">$0</div>
+      <div class="num">${MONEY(0)}</div>
       <p>You're ${MONEY2(-st.safeToday)} past today's share.${st.tomorrow !== null ? ` Tomorrow starts fresh at ${MONEY(st.tomorrow)}.` : ''}</p>
     </div>`;
   } else {
@@ -321,7 +364,7 @@ function renderHome() {
   }
 
   const pace = !st.spentMonth
-    ? (state.expenses.length ? '' : 'This is your number for today. It changes when you log what you spend.')
+    ? 'Log an expense to watch this number move.'
     : st.budget > 0
       ? `You've used ${Math.round(st.spentMonth / st.budget * 100)}% of your flexible money, with ${Math.round(st.elapsed * 100)}% of the month gone.`
       : '';
@@ -351,24 +394,35 @@ function renderHome() {
   ).join('');
 
   const nextLocked = Object.keys(ACHIEVEMENTS).find(k => !state.unlocked[k]);
-  const isNew = !state.expenses.length;
-  const next = nextLocked
-    ? `Next milestone: <b>${ACHIEVEMENTS[nextLocked].title}</b>. Try to ${ACHIEVEMENTS[nextLocked].hint}.`
-    : 'You’ve unlocked everything for now. Check back tomorrow to see your number update.';
+  const next = !state.expenses.length
+    ? 'Log one thing you bought today. Even a coffee counts, and it takes five seconds.'
+    : nextLocked
+      ? `Next milestone: <b>${ACHIEVEMENTS[nextLocked].title}</b>. Try to ${ACHIEVEMENTS[nextLocked].hint}.`
+      : 'You’ve unlocked everything for now. Check back tomorrow to see your number update.';
 
-  const account = isNew || state.user || state.accountPromptClosed ? '' : `
+  // The account is offered once there is a budget to keep, and it can be turned down.
+  const hasAccount = !!state.user?.email;
+  const saveCard = hasAccount || (state.saveDismissed && !saveOpen) ? '' : `
   <section class="section card">
-    <h3 class="try">Keep this budget</h3>
-    <p class="muted">Right now it's saved only in this browser. ${ACCOUNT_BENEFIT}</p>
-    <div class="actions">
-      <button class="btn second" type="button" data-action="account">Create account</button>
-      <button class="btn ghost" type="button" data-action="close-account">Not now</button>
-    </div>
+    <h3 class="section-title">Keep this budget</h3>
+    <p class="muted">It lives only in this browser for now. Add an account to keep it if you change phone or clear your browser.</p>
+    ${saveOpen ? `
+    <form data-form="account" novalidate class="quick">
+      <label>Email
+        <input name="email" type="email" autocomplete="email" placeholder="you@example.com">
+      </label>
+      <label>Password
+        <input name="password" type="password" autocomplete="new-password" minlength="8" placeholder="At least 8 characters">
+      </label>
+      <p class="error" id="account-error" role="alert"></p>
+      <button class="btn outline block" type="submit">Create my account</button>
+    </form>` : '<button class="btn outline block" type="button" data-action="save-open">Save with my email</button>'}
+    <button class="btn ghost" type="button" data-action="save-dismiss">Not now</button>
   </section>`;
 
   return `
   <header class="top">
-    <p class="greet">${state.user ? `Hi, <b>${esc(state.user.name)}</b> · ` : ''}${now().toLocaleDateString(undefined, { month: 'long', year: 'numeric' })}</p>
+    <p class="greet">${state.user?.name ? `Hi, <b>${esc(state.user.name)}</b> · ` : ''}${now().toLocaleDateString(undefined, { month: 'long', year: 'numeric' })}</p>
     <div class="brand" style="font-size:16px">Pocketwise</div>
   </header>
 
@@ -376,12 +430,10 @@ function renderHome() {
   <p class="muted" style="font-size:14px;margin-top:8px">${pace}</p>
 
   <section class="section card quick">
-    ${isNew
-      ? `<div><h3 class="try">What did you last buy today?</h3><p class="muted">Even a coffee counts. Add it and watch your number update.</p></div>`
-      : '<h3 class="section-title">Add an expense</h3>'}
+    <h3 class="section-title">Add an expense</h3>
     <form data-form="expense" novalidate class="quick">
       <div class="row2">
-        <div class="money"><span>$</span><input name="amount" inputmode="decimal" placeholder="0.00" aria-label="Amount"></div>
+        <div class="money"><span>${symbol()}</span><input name="amount" inputmode="decimal" placeholder="0.00" aria-label="Amount"></div>
         <input name="note" maxlength="40" placeholder="What was it? (optional)" aria-label="Note">
       </div>
       <div class="chips">${chips}</div>
@@ -389,19 +441,17 @@ function renderHome() {
       <button class="btn block" type="submit">Add expense</button>
     </form>
   </section>
-  ${account}
+
+  ${saveCard}
 
   <section class="section card">
-    <div class="title-row">
-      <h3 class="section-title">Your envelopes this month</h3>
-      <button class="btn ghost small" type="button" data-action="edit">Edit budget</button>
-    </div>
+    <h3 class="section-title">Your envelopes this month</h3>
     ${envRows}
   </section>
 
-  ${isNew ? '' : `<section class="section card">
+  <section class="section card">
     <h3 class="section-title">Recent</h3>
-    <ul class="list">${recent}</ul>
+    ${recent ? `<ul class="list">${recent}</ul>` : '<p class="empty">Nothing yet. Your first expense shows up here.</p>'}
   </section>
 
   <section class="section next">${next}</section>
@@ -409,21 +459,21 @@ function renderHome() {
   <section class="section card">
     <h3 class="section-title">Milestones</h3>
     <div class="ach">${achs}</div>
-  </section>`}
+  </section>
 
-  <p class="actions" style="justify-content:center;margin-top:24px">${!isNew && !state.user && state.accountPromptClosed ? '<button class="btn ghost" type="button" data-action="account">Create account</button>' : ''}<button class="btn ghost" type="button" data-action="reset">Start over</button></p>`;
+  <p style="text-align:center;margin-top:24px">${!hasAccount && !saveCard ? '<button class="btn ghost" type="button" data-action="save-open">Save with my email</button> · ' : ''}<button class="btn ghost" type="button" data-action="reset">Start over</button></p>`;
 }
 
 function render() {
   const app = document.getElementById('app');
-  app.innerHTML = state.stage === 'start'   ? renderStart()
-                : state.stage === 'setup'   ? renderSetup()
-                : state.stage === 'account' ? renderAccount()
+  app.innerHTML = state.stage === 'signup' ? renderStart()
+                : state.stage === 'setup'  ? renderSetup()
                 : renderHome();
   if (state.stage !== lastStage) window.scrollTo(0, 0);
   lastStage = state.stage;
   document.body.dataset.stage = state.stage;
-  if (state.stage === 'start' || state.stage === 'setup') updateSetup();
+  if (state.stage === 'signup') updateStart();
+  if (state.stage === 'setup') updateSetup();
   save();
 }
 
@@ -446,9 +496,7 @@ function rebalance(changed) {
 }
 
 function updateSetup() {
-  const incEl = document.getElementById('income');
-  if (!incEl) return;
-  const inc = parseMoney(incEl.value);
+  const inc = state.income;
   let total = 0;
   state.envs.forEach(e => {
     total += e.pct;
@@ -457,15 +505,6 @@ function updateSetup() {
     const a = document.getElementById('amt-' + e.id);
     if (a) a.textContent = MONEY(inc * e.pct / 100);
   });
-  const result = document.getElementById('result');
-  if (result) {
-    const pct = id => state.envs.find(e => e.id === id).pct;
-    const shown = inc || EXAMPLE_INCOME;
-    result.classList.toggle('example', !inc);
-    document.getElementById('result-label').textContent = inc ? 'Safe to spend today' : `Example: on ${MONEY(EXAMPLE_INCOME)} a month`;
-    document.getElementById('result-num').textContent = MONEY(dailyFor(shown));
-    document.getElementById('result-why').textContent = `After ${pct('rent')}% for rent & bills and ${pct('save')}% for savings. You can adjust both.`;
-  }
   const alloc = document.getElementById('alloc');
   const btn = document.getElementById('setup-btn');
   if (total > 100) {
@@ -484,46 +523,50 @@ document.addEventListener('submit', e => {
   e.preventDefault();
   const f = e.target;
 
-  if (f.dataset.form === 'signup') {
-    const name = f.name.value.trim();
-    const email = f.email.value.trim();
-    const pw = f.password.value;
-    const err = document.getElementById('signup-error');
-    if (!name) { err.textContent = 'Tell us your first name so we can say hi.'; return; }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { err.textContent = 'That email doesn’t look quite right.'; return; }
-    if (pw.length < 8) { err.textContent = 'Use at least 8 characters for your password.'; return; }
-    // The password is checked but never stored. Real accounts need a server.
-    state.user = { name: name.slice(0, 30), email };
-    state.stage = 'home';
+  if (f.dataset.form === 'start') {
+    const income = parseMoney(f.income.value);
+    if (!(income > 0)) {
+      document.getElementById('start-error').textContent = 'Enter your monthly income to continue.';
+      f.income.focus();
+      return;
+    }
+    state.income = Math.round(income * 100) / 100;
+    state.stage = 'setup';
     render();
-    toast(`Account created. Hi, ${state.user.name}!`);
+    return;
+  }
+
+  if (f.dataset.form === 'account') {
+    const email = f.email.value.trim();
+    const err = document.getElementById('account-error');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { err.textContent = 'That email doesn’t look quite right.'; return; }
+    if (f.password.value.length < 8) { err.textContent = 'Use at least 8 characters for your password.'; return; }
+    // The password is checked but never stored. Real accounts need a server:
+    // until one is connected here, the budget is still only in this browser.
+    state.user = { ...state.user, email };
+    saveOpen = false;
+    render();
+    toast('Account created.');
     return;
   }
 
   if (f.dataset.form === 'setup') {
-    const income = parseMoney(f.income.value);
     const total = state.envs.reduce((a, x) => a + x.pct, 0);
     const err = document.getElementById('setup-error');
-    if (!(income > 0)) { err.textContent = 'Enter your monthly income to continue.'; return; }
     if (total > 100) { err.textContent = 'Your envelopes add up to more than 100%.'; return; }
-    state.income = Math.round(income * 100) / 100;
-    const editing = !!state.startedAt;
-    if (!editing) state.startedAt = Date.now();
+    state.startedAt = Date.now();
     state.unlocked.budget = true;
-    envsBeforeEdit = null;
     state.stage = 'home';
     render();
-    if (editing) toast('Budget updated.');
+    toast('Budget built 🎉 Your envelopes are live.');
     return;
   }
 
   if (f.dataset.form === 'expense') {
     const amount = parseMoney(f.amount.value);
     const err = document.getElementById('expense-error');
-    if (!(amount > 0)) { err.textContent = 'Enter an amount above $0.'; return; }
+    if (!(amount > 0)) { err.textContent = 'Enter an amount above zero.'; return; }
     const env = state.envs.find(x => x.id === selectedEnv) || state.envs[0];
-    const isFirst = !state.expenses.length;
-    const before = budgetStats().safeToday;
     state.expenses.push({
       id: String(Date.now()),
       env: env.id,
@@ -533,14 +576,6 @@ document.addEventListener('submit', e => {
     });
     const newly = checkUnlocks();
     render();
-    if (isFirst) {
-      // Bring the changed number into view, so the first log visibly does something.
-      window.scrollTo(0, 0);
-      toast(env.fixed
-        ? `Logged ${MONEY2(amount)}. Bills are already set aside, so today's number stays the same.`
-        : `Logged ${MONEY2(amount)}. Today went from ${MONEY(before)} to ${MONEY(Math.max(0, budgetStats().safeToday))}.`);
-      return;
-    }
     toast(newly.length ? `Unlocked: ${newly.join(', ')} 🎉` : `Logged ${MONEY2(amount)} to ${env.name}`);
   }
 });
@@ -553,8 +588,13 @@ document.addEventListener('input', e => {
     rebalance(env);
     updateSetup();
   } else if (t.id === 'income') {
-    document.getElementById('setup-error').textContent = '';
-    updateSetup();
+    document.getElementById('start-error').textContent = '';
+    updateStart();
+  } else if (t.id === 'currency') {
+    state.currency = t.value;
+    state.currencyDetected = false;
+    updateStart();
+    save();
   }
 });
 
@@ -567,12 +607,20 @@ document.addEventListener('click', e => {
   }
   const act = e.target.closest('[data-action]');
   if (!act) return;
-  const go = stage => { state.stage = stage; render(); };
-  if (act.dataset.action === 'edit') { envsBeforeEdit = state.envs.map(x => ({ ...x })); go('setup'); }
-  if (act.dataset.action === 'cancel-edit') { if (envsBeforeEdit) state.envs = envsBeforeEdit; envsBeforeEdit = null; go('home'); }
-  if (act.dataset.action === 'account') go('account');
-  if (act.dataset.action === 'home') go('home');
-  if (act.dataset.action === 'close-account') { state.accountPromptClosed = true; render(); }
+  if (act.dataset.action === 'back') {
+    state.stage = 'signup';
+    render();
+  }
+  if (act.dataset.action === 'save-open') {
+    saveOpen = true;
+    render();
+    document.querySelector('[data-form="account"] [name="email"]')?.focus();
+  }
+  if (act.dataset.action === 'save-dismiss') {
+    saveOpen = false;
+    state.saveDismissed = true;
+    render();
+  }
   if (act.dataset.action === 'reset') {
     if (confirm('Clear all Pocketwise data on this device?')) {
       try { localStorage.removeItem(KEY); } catch (err) {}

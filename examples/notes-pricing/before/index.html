@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clipnote plans</title>
+<meta name="claude:search" content="Pricing page for Clipnote, an app that records meetings and writes transcripts, summaries and action items. Three plans, Starter, Pro and Team, with a monthly or annual billing switch, feature lists and a short FAQ. Built for phones first, with a light and dark theme.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Plan: a single column of cards on a phone, three columns from 860px.
+   Cobalt is the one accent. Neutrals lean slightly green so the page reads as calm paper. */
+:root {
+  --paper: #F3F4EF;
+  --surface: #FFFFFF;
+  --ink: #15201B;
+  --muted: #5A6660;
+  --line: #D8DCD3;
+  --accent: #2450D6;
+  --accent-ink: #FFFFFF;
+  --font-display: "Bricolage Grotesque", "Helvetica Neue", Arial, sans-serif;
+  --font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #101513;
+    --surface: #182019;
+    --ink: #EEF2EC;
+    --muted: #A2ADA5;
+    --line: #2C372F;
+    --accent: #8AA6FF;
+    --accent-ink: #0B1020;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #101513;
+  --surface: #182019;
+  --ink: #EEF2EC;
+  --muted: #A2ADA5;
+  --line: #2C372F;
+  --accent: #8AA6FF;
+  --accent-ink: #0B1020;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 400 16px/1.5 var(--font-body);
+}
+button, a { font: inherit; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+.wrap { max-width: 1040px; margin: 0 auto; padding: 20px 16px 48px; }
+@media (min-width: 720px) { .wrap { padding: 36px 32px 72px; } }
+
+.top { display: flex; align-items: center; justify-content: space-between; }
+.brand { display: flex; align-items: center; gap: 10px; font-family: var(--font-display); font-weight: 700; font-size: 20px; }
+.brand-mark {
+  width: 22px; height: 22px; border-radius: 6px;
+  background: var(--accent);
+  position: relative;
+}
+.brand-mark::after {
+  content: ""; position: absolute; left: 6px; right: 6px; top: 7px; height: 2px;
+  border-radius: 2px; background: var(--accent-ink);
+  box-shadow: 0 5px 0 var(--accent-ink);
+}
+.top a { color: var(--muted); font-size: 15px; text-decoration: none; min-height: 44px; display: inline-flex; align-items: center; }
+
+.intro h1 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 34px;
+  line-height: 1.08;
+  letter-spacing: -0.015em;
+  margin: 32px 0 12px;
+  text-wrap: balance;
+}
+@media (min-width: 720px) { .intro h1 { font-size: 52px; max-width: 16em; } }
+.lede { margin: 0; color: var(--muted); font-size: 17px; max-width: 34em; }
+
+.billing {
+  display: inline-flex; gap: 4px; margin-top: 24px; padding: 4px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 999px;
+}
+.billing button {
+  min-height: 44px; padding: 0 16px; border: 0; border-radius: 999px;
+  background: transparent; color: var(--muted); font-weight: 500; font-size: 15px; cursor: pointer;
+}
+.billing button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+
+.plans { display: grid; gap: 16px; margin-top: 20px; }
+@media (min-width: 860px) { .plans { grid-template-columns: repeat(3, 1fr); gap: 20px; } }
+
+.plan {
+  display: flex; flex-direction: column;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 18px;
+  padding: 24px;
+}
+.plan.featured { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.tag {
+  align-self: flex-start; margin-bottom: 12px; padding: 4px 10px; border-radius: 999px;
+  background: var(--accent); color: var(--accent-ink); font-size: 13px; font-weight: 600;
+}
+.plan h2 { margin: 0; font-family: var(--font-display); font-size: 26px; line-height: 1.1; }
+.blurb { margin: 6px 0 20px; color: var(--muted); }
+
+.price { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
+.amount {
+  font-family: var(--font-display); font-size: 48px; font-weight: 700; line-height: 1;
+  letter-spacing: -0.02em; font-variant-numeric: tabular-nums;
+}
+.unit { color: var(--muted); font-size: 15px; }
+.price-note { min-height: 1.5em; margin: 8px 0 20px; color: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums; }
+
+.cta {
+  display: flex; align-items: center; justify-content: center;
+  min-height: 48px; padding: 0 16px; border-radius: 12px;
+  background: var(--ink); color: var(--paper);
+  font-weight: 600; text-decoration: none;
+}
+.plan:not(.featured) .cta { background: transparent; color: var(--ink); border: 1px solid var(--line); }
+.plan.featured .cta { background: var(--accent); color: var(--accent-ink); }
+
+.features {
+  list-style: none; margin: 24px 0 0; padding: 20px 0 0;
+  border-top: 1px solid var(--line); display: grid; gap: 12px;
+}
+.features li { position: relative; padding-left: 22px; }
+.features li::before {
+  content: ""; position: absolute; left: 2px; top: 0.5em;
+  width: 8px; height: 8px; border-radius: 50%; background: var(--accent);
+}
+
+.included { margin-top: 48px; }
+.included h2, .faq h2 {
+  margin: 0 0 12px; font-family: var(--font-display); font-size: 22px; line-height: 1.2;
+}
+.included ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.included li { padding: 14px 0; border-top: 1px solid var(--line); }
+@media (min-width: 720px) { .included ul { grid-template-columns: 1fr 1fr; column-gap: 32px; } }
+
+.faq { margin-top: 48px; max-width: 44em; }
+.faq details { border-top: 1px solid var(--line); }
+.faq details:last-child { border-bottom: 1px solid var(--line); }
+.faq summary {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  min-height: 56px; cursor: pointer; font-weight: 600; list-style: none;
+}
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: "+"; font-size: 22px; font-weight: 400; color: var(--muted); }
+.faq details[open] summary::after { content: "\2013"; }
+.faq details p { margin: 0 0 18px; color: var(--muted); max-width: 40em; }
+
+.foot { margin-top: 48px; color: var(--muted); font-size: 14px; }
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="brand"><span class="brand-mark" aria-hidden="true"></span>Clipnote</div>
+    <a href="#">Log in</a>
+  </header>
+
+  <section class="intro">
+    <h1>Plans for the meetings you actually run</h1>
+    <p class="lede">Clipnote records your calls, writes a transcript, and pulls out the summary and action items. Start free. Upgrade when meetings get longer or your team starts sharing notes.</p>
+
+    <div class="billing" role="group" aria-label="Billing period">
+      <button type="button" id="b-monthly" aria-pressed="true" data-mode="monthly">Monthly</button>
+      <button type="button" id="b-annual" aria-pressed="false" data-mode="annual">Annual, save up to 25%</button>
+    </div>
+  </section>
+
+  <main>
+    <section class="plans" aria-label="Plans">
+
+      <article class="plan">
+        <h2>Starter</h2>
+        <p class="blurb">For trying Clipnote on your own calls.</p>
+        <div class="price"><span class="amount">$0</span><span class="unit">forever</span></div>
+        <p class="price-note">No card needed</p>
+        <a class="cta" href="#">Start free</a>
+        <ul class="features">
+          <li>5 meetings a month</li>
+          <li>Up to 30 minutes per meeting</li>
+          <li>7 days of history</li>
+          <li>Summary and action items</li>
+          <li>Markdown export</li>
+        </ul>
+      </article>
+
+      <article class="plan featured">
+        <span class="tag">Most people pick this</span>
+        <h2>Pro</h2>
+        <p class="blurb">For anyone who runs a lot of meetings.</p>
+        <div class="price"><span class="amount" data-monthly="$12" data-annual="$9">$12</span><span class="unit">per month</span></div>
+        <p class="price-note" data-monthly="Billed monthly" data-annual="Billed yearly at $108">Billed monthly</p>
+        <a class="cta" href="#">Start 14-day trial</a>
+        <ul class="features">
+          <li>Unlimited meetings</li>
+          <li>Up to 3 hours per meeting</li>
+          <li>1 year of history</li>
+          <li>Custom summary templates</li>
+          <li>Export to Notion and Google Docs</li>
+          <li>Auto-join from your calendar</li>
+        </ul>
+      </article>
+
+      <article class="plan">
+        <h2>Team</h2>
+        <p class="blurb">For groups that share notes and need admin controls.</p>
+        <div class="price"><span class="amount" data-monthly="$20" data-annual="$16">$20</span><span class="unit">per seat, per month</span></div>
+        <p class="price-note" data-monthly="Billed monthly, 3 seat minimum" data-annual="Billed yearly at $192 per seat, 3 seat minimum">Billed monthly, 3 seat minimum</p>
+        <a class="cta" href="#">Start team trial</a>
+        <ul class="features">
+          <li>Everything in Pro</li>
+          <li>Shared folders for each team</li>
+          <li>Admin controls and usage reports</li>
+          <li>Single sign-on with Google Workspace or Okta</li>
+          <li>Retention settings for audio and notes</li>
+          <li>Support replies within one business day</li>
+        </ul>
+      </article>
+
+    </section>
+
+    <section class="included">
+      <h2>Included in every plan</h2>
+      <ul>
+        <li>Transcripts with speaker labels</li>
+        <li>Search across every transcript you have</li>
+        <li>A consent prompt at the start of each recording</li>
+        <li>Markdown and plain text export</li>
+      </ul>
+    </section>
+
+    <section class="faq">
+      <h2>Questions</h2>
+      <details>
+        <summary>Can I change plans later?</summary>
+        <p>Yes. Upgrades take effect right away, and we charge only the difference for the rest of the period. Downgrades start on your next billing date.</p>
+      </details>
+      <details>
+        <summary>What counts as a meeting?</summary>
+        <p>Each recording session counts once, even if you pause it. A meeting that runs past your plan's length limit is cut off at the limit, and notes are still made for the part we kept.</p>
+      </details>
+      <details>
+        <summary>How long do you keep audio?</summary>
+        <p>Audio is deleted 30 days after a meeting on every plan. Team admins can change that in settings.</p>
+      </details>
+      <details>
+        <summary>Do you train models on my recordings?</summary>
+        <p>No. Recordings are used only to make your notes.</p>
+      </details>
+    </section>
+  </main>
+
+  <p class="foot">Prices in US dollars. Taxes are added at checkout where they apply.</p>
+</div>
+
+<script>
+(function () {
+  var buttons = document.querySelectorAll(".billing button");
+  var amounts = document.querySelectorAll(".amount[data-monthly]");
+  var notes = document.querySelectorAll(".price-note[data-monthly]");
+
+  function setMode(mode) {
+    buttons.forEach(function (b) {
+      b.setAttribute("aria-pressed", String(b.dataset.mode === mode));
+    });
+    amounts.forEach(function (el) { el.textContent = el.dataset[mode]; });
+    notes.forEach(function (el) { el.textContent = el.dataset[mode]; });
+  }
+
+  buttons.forEach(function (b) {
+    b.addEventListener("click", function () { setMode(b.dataset.mode); });
+  });
+})();
+</script>
+</body>
+</html>

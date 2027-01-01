@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FBF7F0">
+<title>Fretwise · Today</title>
+<style>
+:root{
+  --cream:#FBF7F0; --paper:#FFFFFF; --ink:#1F1A15; --ink-2:#5B5148; --ink-3:#8E8276;
+  --line:#EBE3D6; --amber:#D98B1F; --amber-soft:#FBEBCF;
+  --sage:#4F8266; --sage-soft:#DDEBE2;
+  --rust:#B4553A; --rust-soft:#F6E2DB;
+  --radius:20px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--cream);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+body{min-height:100vh;min-height:100dvh;display:flex;justify-content:center}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px;border-radius:12px}
+
+.app{width:100%;max-width:430px;min-height:100dvh;padding:env(safe-area-inset-top) 18px calc(40px + env(safe-area-inset-bottom));}
+
+/* Header */
+.top{display:flex;align-items:flex-start;justify-content:space-between;padding:16px 2px 14px}
+.date{font-size:13px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-3)}
+.greet{font-size:28px;font-weight:750;letter-spacing:-.02em;margin-top:4px;line-height:1.15}
+.avatar{width:44px;height:44px;border-radius:50%;background:var(--ink);color:var(--cream);display:grid;place-items:center;font-weight:700;font-size:16px;flex:none}
+.avatar svg{width:22px;height:22px}
+
+/* Cards */
+.card{background:var(--paper);border-radius:var(--radius);padding:20px;box-shadow:0 1px 0 rgba(31,26,21,.04),0 8px 24px -16px rgba(31,26,21,.18);margin-bottom:14px}
+h2{font-size:19px;font-weight:700;letter-spacing:-.01em;line-height:1.25}
+.eyebrow{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);margin-bottom:8px}
+.muted{color:var(--ink-2);font-size:15px;line-height:1.45;margin-top:6px}
+
+/* Streak */
+.card.streak,.card.today{padding:16px}
+.streak-top{display:flex;align-items:center;gap:14px}
+.streak-num{font-size:44px;font-weight:800;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}
+.streak-num small{display:block;font-size:12px;font-weight:600;letter-spacing:.02em;color:var(--ink-2);margin-top:4px}
+.streak-copy{flex:1}
+.streak-copy .muted{font-size:14px;line-height:1.35;margin-top:3px}
+.run{display:flex;gap:4px;margin-top:12px;height:18px}
+.cell{flex:1;border-radius:6px;background:var(--sage)}
+.cell.missed{background:var(--rust-soft);border:1.5px dashed var(--rust)}
+.cell.rest{background:var(--sage-soft);border:1.5px dashed var(--sage)}
+.cell.today{background:transparent;border:2px solid var(--amber)}
+.run-labels{display:flex;justify-content:space-between;font-size:12px;color:var(--ink-2);margin-top:4px;font-variant-numeric:tabular-nums}
+.goal{display:flex;justify-content:space-between;flex-wrap:wrap;gap:0 10px;font-size:13px;color:var(--ink-2);margin-top:10px;font-variant-numeric:tabular-nums}
+.goal b{color:var(--ink);font-weight:700}
+.streak .bar{margin:6px 0 0}
+
+/* Today */
+.today{background:var(--ink);color:var(--cream)}
+.today .eyebrow{color:#B9AE9F}
+.today h2{font-size:21px}
+.today-head{display:flex;justify-content:space-between;align-items:center}
+.today-head .eyebrow{margin:0}
+.today-head a{white-space:nowrap;color:#D8CEBF;font-size:13px;font-weight:600;padding:14px 0 14px 14px;margin:-14px 0}
+.today h2{margin-top:6px}
+.picks{display:grid;gap:6px;margin-top:10px}
+.picks[hidden]{display:none}
+.pick-card{display:flex;gap:12px;align-items:center;width:100%;min-height:52px;text-align:left;background:rgba(251,247,240,.07);border:2px solid transparent;border-radius:14px;padding:6px 12px}
+.pick-card[aria-pressed="true"]{border-color:var(--amber)}
+.pick-card:disabled{cursor:default}
+.pick-card:disabled[aria-pressed="false"]{opacity:.45}
+.pick-card i{width:22px;height:22px;border-radius:50%;border:2px solid #8E8276;display:grid;place-items:center;flex:none;color:transparent}
+.pick-card i svg{width:12px;height:12px}
+.pick-card[aria-pressed="true"] i{background:var(--amber);border-color:var(--amber);color:var(--ink)}
+.pick-card b{display:block;font-size:15px;font-weight:650;line-height:1.25}
+.pick-card small{display:block;font-size:13px;color:#C9BFB1;margin-top:2px;line-height:1.3}
+.warmup{font-size:13px;color:#C9BFB1;line-height:1.35;margin:10px 0}
+.btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;border-radius:16px;font-size:17px;font-weight:700}
+.btn.primary{background:var(--amber);color:var(--ink)}
+.btn.primary:active{transform:scale(.98)}
+.btn.ghost{min-height:44px;font-size:15px;font-weight:600;color:#D8CEBF;margin-top:2px;margin-bottom:-8px}
+.today :focus-visible{outline-color:var(--cream)}
+
+/* Lessons */
+.sec-head{display:flex;justify-content:space-between;align-items:baseline;margin:28px 2px 10px}
+.sec-head h2{font-size:22px}
+.sec-head span{font-size:14px;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.bar{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin:0 2px 14px}
+.bar i{display:block;height:100%;background:var(--sage);border-radius:99px;transition:width .4s ease}
+.search{display:flex;align-items:center;gap:8px;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:0 14px;min-height:46px}
+.search svg{width:18px;height:18px;color:var(--ink-3);flex:none}
+.search input{border:0;outline:0;background:transparent;width:100%;font-size:16px}
+.search input::placeholder{color:var(--ink-3)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:12px 2px 6px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;min-height:36px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:var(--paper);font-size:14px;font-weight:600;color:var(--ink-2)}
+.chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--cream)}
+
+.lessons{list-style:none;margin-top:8px;background:var(--paper);border-radius:var(--radius);overflow:hidden;box-shadow:0 1px 0 rgba(31,26,21,.04),0 8px 24px -16px rgba(31,26,21,.18)}
+.lesson{display:flex;align-items:center;border-top:1px solid var(--line)}
+.lesson:first-child{border-top:0}
+.pick{flex:1;display:flex;align-items:center;gap:12px;text-align:left;padding:14px 8px 14px 16px;min-height:64px;border-radius:0}
+.num{width:30px;font-size:14px;font-weight:700;color:var(--ink-3);font-variant-numeric:tabular-nums;flex:none}
+.info{min-width:0}
+.info b{display:block;font-size:16px;font-weight:600;line-height:1.3}
+.info small{display:block;font-size:13px;color:var(--ink-3);margin-top:3px}
+.lesson.done .info b{color:var(--ink-3);text-decoration:line-through;text-decoration-color:#CFC5B7}
+.lesson.next{background:var(--amber-soft)}
+.lesson.next .pick{padding-left:16px}
+.tag{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;background:var(--ink);color:var(--cream);border-radius:6px;padding:3px 6px;margin-left:6px;vertical-align:2px}
+.tick{width:44px;height:44px;margin-right:8px;border-radius:50%;display:grid;place-items:center;flex:none;border:2px solid #D6CCBD;color:transparent}
+.tick svg{width:18px;height:18px}
+.lesson.done .tick{background:var(--sage);border-color:var(--sage);color:#fff}
+.empty{padding:28px 16px;text-align:center;color:var(--ink-3);font-size:15px}
+.foot{font-size:12px;color:var(--ink-3);text-align:center;margin-top:18px;line-height:1.5}
+
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:var(--ink);color:var(--cream);padding:12px 18px;border-radius:14px;font-size:15px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;max-width:calc(100% - 40px);text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main class="app">
+
+  <header class="top">
+    <div>
+      <p class="date" id="date"></p>
+      <h1 class="greet" id="greet">Good day</h1>
+    </div>
+    <button class="avatar" aria-label="Open profile">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+    </button>
+  </header>
+
+  <!-- Streak and weekly goal: filled in by renderStreak() -->
+  <section class="card streak" aria-labelledby="streak-title">
+    <div class="streak-top">
+      <div class="streak-num"><span id="streak-count"></span><small>day streak</small></div>
+      <div class="streak-copy">
+        <h2 id="streak-title"></h2>
+        <p class="muted" id="streak-note"></p>
+      </div>
+    </div>
+    <div class="run" id="run" role="img"></div>
+    <div class="run-labels" aria-hidden="true"><span id="run-from"></span><span id="run-to"></span></div>
+    <p class="goal"><b id="goal-left"></b><span id="goal-count"></span></p>
+    <div class="bar" aria-hidden="true"><i id="goal-bar"></i></div>
+  </section>
+
+  <!-- Today's session -->
+  <section class="card today" aria-labelledby="today-title">
+    <div class="today-head">
+      <p class="eyebrow"><span id="today-label">Today's session</span> · <span id="total-min"></span> min</p>
+      <a href="#lessons">See all 48</a>
+    </div>
+    <h2 id="today-title"></h2>
+    <div class="picks" id="picks" role="group" aria-label="Lessons picked for you"></div>
+    <p class="warmup" id="warmup"></p>
+    <button class="btn primary" id="start"></button>
+    <button class="btn ghost" id="short"></button>
+  </section>
+
+  <!-- Lessons -->
+  <section id="lessons" aria-labelledby="lessons-title">
+    <div class="sec-head">
+      <h2 id="lessons-title">Lessons</h2>
+      <span id="progress-count">12 of 48 done</span>
+    </div>
+    <div class="bar" aria-hidden="true"><i id="bar"></i></div>
+
+    <label class="search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="q" type="search" placeholder="Search 48 lessons" aria-label="Search lessons" autocomplete="off">
+    </label>
+
+    <div class="chips" id="chips" role="group" aria-label="Filter by category"></div>
+
+    <ul class="lessons" id="list"></ul>
+    <p class="foot">Tap a lesson to make it today's focus. Tap the circle to mark it done.</p>
+  </section>
+
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  // [title, category, level, minutes] — lesson number is the array position + 1
+  const LESSONS = [
+    ["Posture and hand position","Fundamentals","Beginner",8],
+    ["Tuning by ear","Fundamentals","Beginner",10],
+    ["Reading tab","Fundamentals","Beginner",10],
+    ["Open chords: Em and Am","Chords","Beginner",12],
+    ["Down-up strumming patterns","Rhythm","Beginner",10],
+    ["Open chords: E, A and D","Chords","Beginner",14],
+    ["Chord changes at 60 BPM","Chords","Beginner",12],
+    ["Clean fretting: finger pressure","Technique","Beginner",10],
+    ["Alternate picking basics","Technique","Beginner",12],
+    ["Four-beat strum with a metronome","Rhythm","Beginner",10],
+    ["A minor pentatonic, box 1","Scales","Beginner",15],
+    ["Palm muting","Technique","Beginner",10],
+    ["Barre chords: F major","Chords","Intermediate",18],
+    ["Barre chords: B minor","Chords","Intermediate",18],
+    ["A minor pentatonic, box 2","Scales","Beginner",15],
+    ["Major pentatonic, box 1","Scales","Beginner",15],
+    ["Hammer-ons and pull-offs","Technique","Beginner",12],
+    ["Slides and bends","Technique","Intermediate",14],
+    ["Vibrato, slow and wide","Technique","Intermediate",12],
+    ["Sixteenth-note strumming","Rhythm","Intermediate",14],
+    ["Syncopation on beats 2 and 4","Rhythm","Intermediate",12],
+    ["Dotted-eighth feel","Rhythm","Intermediate",12],
+    ["Ear training: intervals","Ear training","Intermediate",10],
+    ["Ear training: matching the root","Ear training","Beginner",8],
+    ["Ear training: chord qualities","Ear training","Intermediate",12],
+    ["Song: intro to Knockin' on Heaven's Door","Songs","Beginner",20],
+    ["Song: strumming for Wonderwall","Songs","Beginner",20],
+    ["Song: Smoke on the Water riff","Songs","Beginner",15],
+    ["Song: Blackbird fingerpicking","Songs","Intermediate",25],
+    ["Fingerstyle: p-i-m-a basics","Technique","Intermediate",15],
+    ["Travis picking pattern 1","Technique","Intermediate",18],
+    ["Major scale, position 1","Scales","Beginner",15],
+    ["Natural minor scale","Scales","Intermediate",12],
+    ["Modes intro: Dorian","Scales","Advanced",20],
+    ["Diatonic chords in G","Chords","Intermediate",15],
+    ["Dominant 7th chords","Chords","Intermediate",14],
+    ["Maj7 and m7 voicings","Chords","Advanced",18],
+    ["ii–V–I in open position","Chords","Advanced",25],
+    ["Chord melody: Autumn Leaves","Songs","Advanced",30],
+    ["Sweep picking intro","Technique","Advanced",20],
+    ["Economy picking","Technique","Advanced",18],
+    ["Tapping basics","Technique","Intermediate",15],
+    ["Blues shuffle rhythm","Rhythm","Intermediate",15],
+    ["Funk muted 16th strums","Rhythm","Advanced",18],
+    ["Reading standard notation, positions 1–5","Fundamentals","Intermediate",20],
+    ["Improvising over a 12-bar blues","Songs","Advanced",25],
+    ["Capo and transposing","Fundamentals","Beginner",8],
+    ["String bending in tune","Technique","Intermediate",12]
+  ];
+  const CATS = ["All","Fundamentals","Chords","Rhythm","Technique","Scales","Songs","Ear training"];
+  const WARMUP_MIN = 10;
+
+  // SAMPLE: practice history and rules below are made up. Replace with real data.
+  const SAMPLE = {
+    showSamples: true,        // false hides the rest-day rule and the reward: the streak then shows as broken
+    streakDays: 14,           // SAMPLE: days practised in a row before yesterday's miss
+    bestStreak: 14,           // SAMPLE: longest streak so far
+    weekMinutes: 62,          // SAMPLE: minutes practised this week, before today
+    weekGoal: 100,            // SAMPLE: weekly goal in minutes
+    restDayEvery: 7,          // SAMPLE: one free rest day every 7 days
+    reward: "an extra rest day" // SAMPLE: what reaching the weekly goal earns
+  };
+  const KEY = "fretwise-home-v1";
+
+  // ---- state ----
+  const saved = (() => { try { return JSON.parse(localStorage.getItem(KEY)); } catch (e) { return null; } })();
+  // SAMPLE: a new visitor starts with lessons 1 to 12 already done
+  const state = saved || { done: Array.from({ length: 12 }, (_, i) => i + 1), next: 13 };
+  let filter = "All", query = "", shortMode = false;
+  let active = null; // the session in progress: { lesson, min }, lesson is null for warm-up only
+
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
+  const doneSet = () => new Set(state.done);
+  const firstUndone = () => { const d = doneSet(); for (let i = 1; i <= LESSONS.length; i++) if (!d.has(i)) return i; return null; };
+
+  // ---- header & streak (dates are relative to today) ----
+  const now = new Date();
+  const fmt = (d, o) => d.toLocaleDateString("en-US", o);
+  const hour = now.getHours();
+  document.getElementById("greet").textContent = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
+  document.getElementById("date").textContent = fmt(now, { weekday: "long", month: "short", day: "numeric" });
+
+  const $ = id => document.getElementById(id);
+  const dayKey = now.toDateString();
+  const dayAt = off => { const d = new Date(now); d.setDate(now.getDate() + off); return d; };
+  const minutesToday = () => state.today && state.today.day === dayKey ? state.today.min : 0;
+
+  function renderStreak() {
+    const covered = SAMPLE.showSamples;
+    const practised = minutesToday() > 0;
+    const days = (covered ? SAMPLE.streakDays : 0) + (practised ? 1 : 0);
+    $("streak-count").textContent = days;
+    if (covered) {
+      $("streak-title").textContent = practised
+        ? (days > SAMPLE.bestStreak ? "Day " + days + ". Your best yet." : "Day " + days + " is done")
+        : "Your streak is safe";
+      $("streak-note").textContent = "A rest day covered yesterday. Your next free one is " +
+        fmt(dayAt(SAMPLE.restDayEvery - 1), { weekday: "long" }) + ".";
+    } else {
+      $("streak-title").textContent = practised ? "A new streak has started" : SAMPLE.streakDays + " days practised so far";
+      $("streak-note").textContent = practised
+        ? "Your best is " + SAMPLE.bestStreak + " days."
+        : "You missed yesterday. One session today starts your next streak.";
+    }
+
+    const run = $("run");
+    run.innerHTML = "";
+    for (let off = -(SAMPLE.streakDays + 1); off <= 0; off++) {
+      const c = document.createElement("span");
+      let cls = "cell", label = "Practised";
+      if (off === 0 && !practised) { cls += " today"; label = "Today, not yet practised"; }
+      if (off === -1) { cls += covered ? " rest" : " missed"; label = covered ? "Rest day" : "Missed"; }
+      c.className = cls;
+      c.title = fmt(dayAt(off), { month: "short", day: "numeric" }) + ": " + label;
+      run.appendChild(c);
+    }
+    run.setAttribute("aria-label", "Last " + (SAMPLE.streakDays + 2) + " days: " + SAMPLE.streakDays +
+      " practised, yesterday " + (covered ? "a rest day" : "missed") + ", today " + (practised ? "practised" : "open"));
+    $("run-from").textContent = fmt(dayAt(-(SAMPLE.streakDays + 1)), { month: "short", day: "numeric" });
+    $("run-to").textContent = (covered ? "Rest day" : "Missed") + " · Today";
+
+    const min = SAMPLE.weekMinutes + minutesToday(), left = Math.max(0, SAMPLE.weekGoal - min);
+    $("goal-left").textContent = left
+      ? left + " min to " + (covered ? SAMPLE.reward : "your weekly goal")
+      : (covered ? "You earned " + SAMPLE.reward : "Weekly goal reached");
+    $("goal-count").textContent = min + "/" + SAMPLE.weekGoal + " this week";
+    $("goal-bar").style.width = Math.min(100, min / SAMPLE.weekGoal * 100) + "%";
+  }
+
+  // ---- today's picks: chosen from the lessons this person has not done yet ----
+  function getPicks() {
+    const d = doneSet();
+    const open = LESSONS.map((l, i) => ({ id: i + 1, cat: l[1], min: l[3] })).filter(l => !d.has(l.id));
+    if (!open.length) return [{ id: state.next, why: "All lessons done. Play one again" }];
+    const picks = [{ id: open[0].id, why: "Next in your course" }];
+    const add = (l, why) => { if (l && !picks.some(p => p.id === l.id)) picks.push({ id: l.id, why }); };
+    const rest = open.slice(1);
+    add(rest.filter(l => l.cat !== "Songs").sort((a, b) => a.min - b.min)[0], "Short on time");
+    add(rest.find(l => l.cat === "Songs"), LESSONS.some((l, i) => l[1] === "Songs" && d.has(i + 1)) ? "Another song to play" : "Your first song");
+    if (!picks.some(p => p.id === state.next)) picks.unshift({ id: state.next, why: "You chose this" });
+    return picks.slice(0, 3);
+  }
+
+  function renderToday() {
+    const lesson = LESSONS[state.next - 1];
+    const practised = minutesToday() > 0;
+    $("today-label").textContent = active ? "In session" : practised ? "Next session" : "Today's session";
+    $("total-min").textContent = active ? active.min : shortMode ? WARMUP_MIN : WARMUP_MIN + lesson[3];
+    $("today-title").textContent = active ? "Take your time" : shortMode ? "Just the warm-up today"
+      : practised ? "Done for today. Want more?" : "Picked for you today";
+
+    const wrap = $("picks");
+    wrap.hidden = shortMode;
+    wrap.innerHTML = "";
+    getPicks().forEach(p => {
+      const l = LESSONS[p.id - 1];
+      const title = l[0].replace(/^Song: (.)/, (_, c) => c.toUpperCase());
+      const b = document.createElement("button");
+      b.className = "pick-card";
+      b.disabled = !!active;
+      b.setAttribute("aria-pressed", String(p.id === (active ? active.lesson : state.next)));
+      b.innerHTML = "<i>" + CHECK + "</i><span><b>" + title + "</b><small>" + p.why + " · " + l[3] + " min</small></span>";
+      b.addEventListener("click", () => {
+        state.next = p.id; save(); renderToday(); renderList();
+        const on = wrap.querySelector('[aria-pressed="true"]'); if (on) on.focus({ preventScroll: true });
+      });
+      wrap.appendChild(b);
+    });
+    $("warmup").textContent = (shortMode ? "" : "First, a ") + WARMUP_MIN + " min " + (shortMode ? "of chord changes" : "warm-up") + ": Em → Am → E at 60 BPM";
+    $("start").textContent = active ? "Finish session" : practised ? "Start another session" : "Start session";
+    $("short").textContent = active ? "Stop without saving" : shortMode ? "Back to full session" : "Only have 10 minutes?";
+  }
+
+  // ---- lessons ----
+  function renderChips() {
+    const wrap = document.getElementById("chips");
+    wrap.innerHTML = "";
+    CATS.forEach(c => {
+      const b = document.createElement("button");
+      b.className = "chip";
+      b.textContent = c;
+      b.setAttribute("aria-pressed", String(c === filter));
+      b.addEventListener("click", () => { filter = c; renderChips(); renderList(); });
+      wrap.appendChild(b);
+    });
+  }
+
+  const CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5L20 7"/></svg>';
+
+  function renderList() {
+    const list = document.getElementById("list");
+    const d = doneSet();
+    const q = query.trim().toLowerCase();
+    list.innerHTML = "";
+    let count = 0;
+    LESSONS.forEach((l, i) => {
+      const id = i + 1;
+      if (filter !== "All" && l[1] !== filter) return;
+      if (q && !(l[0].toLowerCase().includes(q) || l[1].toLowerCase().includes(q))) return;
+      count++;
+      const li = document.createElement("li");
+      const isDone = d.has(id), isNext = id === state.next;
+      li.className = "lesson" + (isDone ? " done" : "") + (isNext ? " next" : "");
+      li.innerHTML =
+        '<button class="pick" aria-label="Set lesson ' + id + ' as today\'s focus: ' + l[0].replace(/"/g, "&quot;") + '">' +
+          '<span class="num">' + id + '</span>' +
+          '<span class="info"><b>' + l[0] + (isNext ? '<span class="tag">Next</span>' : '') + '</b>' +
+          '<small>' + l[1] + ' · ' + l[2] + ' · ' + l[3] + ' min</small></span>' +
+        '</button>' +
+        '<button class="tick" aria-label="' + (isDone ? "Mark lesson " + id + " not done" : "Mark lesson " + id + " done") + '" aria-pressed="' + isDone + '">' + CHECK + '</button>';
+      li.querySelector(".pick").addEventListener("click", () => {
+        state.next = id; save(); renderToday(); renderList();
+        showToast("Today's focus: lesson " + id);
+      });
+      li.querySelector(".tick").addEventListener("click", () => {
+        const set = doneSet();
+        if (set.has(id)) set.delete(id); else set.add(id);
+        state.done = [...set].sort((a, b) => a - b);
+        if (set.has(state.next)) { const nx = firstUndone(); if (nx) state.next = nx; }
+        save(); renderAll();
+      });
+      list.appendChild(li);
+    });
+    if (!count) {
+      const li = document.createElement("li");
+      li.className = "empty";
+      li.textContent = "No lessons match. Try another search or filter.";
+      list.appendChild(li);
+    }
+  }
+
+  function renderProgress() {
+    const n = state.done.length;
+    document.getElementById("progress-count").textContent = n + " of " + LESSONS.length + " done";
+    document.getElementById("bar").style.width = (n / LESSONS.length * 100).toFixed(1) + "%";
+    }
+
+  function renderAll() { renderStreak(); renderToday(); renderProgress(); renderList(); }
+
+  // ---- toast ----
+  let toastTimer;
+  function showToast(msg) {
+    const t = document.getElementById("toast");
+    t.textContent = msg; t.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove("show"), 1800);
+  }
+
+  // ---- events ----
+  $("short").addEventListener("click", () => {
+    if (active) active = null; else shortMode = !shortMode;
+    renderToday();
+  });
+  $("start").addEventListener("click", () => {
+    if (!active) {
+      active = { lesson: shortMode ? null : state.next, min: WARMUP_MIN + (shortMode ? 0 : LESSONS[state.next - 1][3]) };
+      renderToday();
+      showToast(shortMode ? "Warm-up started" : "Session started. Good luck!");
+      return;
+    }
+    const min = active.min;
+    state.today = { day: dayKey, min: minutesToday() + min };
+    if (active.lesson) {
+      state.done = [...doneSet().add(active.lesson)].sort((a, b) => a - b);
+      if (state.next === active.lesson) state.next = firstUndone() || state.next;
+    }
+    active = null; shortMode = false;
+    save(); renderAll();
+    showToast("Saved. " + min + " minutes added to your week.");
+  });
+  document.getElementById("q").addEventListener("input", e => { query = e.target.value; renderList(); });
+
+  renderChips();
+  renderAll();
+})();
+</script>
+</body>
+</html>

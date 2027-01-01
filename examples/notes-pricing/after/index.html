@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clipnote plans</title>
+<meta name="claude:search" content="Pricing page for Clipnote, an app that records meetings and writes transcripts, summaries and action items. Three plans, Starter, Pro and Team, with a monthly or annual billing switch, feature lists and a short FAQ. Built for phones first, with a light and dark theme.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<script>
+/* Every price on the page is worked out from this object. */
+var CLIPNOTE = {
+  /* SAMPLE: off switch. false hides the Plus plan, the sample trial terms and the popularity tag. */
+  showSamples: true,
+
+  prices: { // US dollars. yearly is the full amount charged once a year.
+    team: { monthly: 20, yearly: 192 },
+    pro:  { monthly: 12, yearly: 108 },
+    plus: { monthly: 10, yearly: 96 } // SAMPLE: Plus is not a real plan yet. Confirm you will sell it, and its price.
+  },
+  samples: {
+    plusMeetings: "20 meetings a month",       // SAMPLE: Plus limit
+    plusLength: "Up to 1 hour per meeting",    // SAMPLE: Plus limit
+    plusHistory: "90 days of history",         // SAMPLE: Plus limit
+    plusBlurb: "For a steady handful of short calls.", // SAMPLE: Plus description
+    trialTerms: "No card needed. Cancel any time in settings.", // SAMPLE: trial and cancellation terms
+    popularTag: "Most people pick this"        // SAMPLE: was already on the page. Needs sales data before launch.
+  }
+};
+if (CLIPNOTE.showSamples) document.documentElement.classList.add("samples");
+</script>
+<style>
+/* Plan: a single column of cards on a phone, side by side from 860px.
+   Cobalt is the one accent. Neutrals lean slightly green so the page reads as calm paper. */
+:root {
+  --paper: #F3F4EF;
+  --surface: #FFFFFF;
+  --ink: #15201B;
+  --muted: #5A6660;
+  --line: #D8DCD3;
+  --accent: #2450D6;
+  --accent-ink: #FFFFFF;
+  --font-display: "Bricolage Grotesque", "Helvetica Neue", Arial, sans-serif;
+  --font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #101513;
+    --surface: #182019;
+    --ink: #EEF2EC;
+    --muted: #A2ADA5;
+    --line: #2C372F;
+    --accent: #8AA6FF;
+    --accent-ink: #0B1020;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #101513;
+  --surface: #182019;
+  --ink: #EEF2EC;
+  --muted: #A2ADA5;
+  --line: #2C372F;
+  --accent: #8AA6FF;
+  --accent-ink: #0B1020;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 400 16px/1.5 var(--font-body);
+}
+button, a { font: inherit; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+.wrap { max-width: 1040px; margin: 0 auto; padding: 20px 16px 48px; }
+@media (min-width: 720px) { .wrap { padding: 36px 32px 72px; } }
+
+.top { display: flex; align-items: center; justify-content: space-between; }
+.brand { display: flex; align-items: center; gap: 10px; font-family: var(--font-display); font-weight: 700; font-size: 20px; }
+.brand-mark {
+  width: 22px; height: 22px; border-radius: 6px;
+  background: var(--accent);
+  position: relative;
+}
+.brand-mark::after {
+  content: ""; position: absolute; left: 6px; right: 6px; top: 7px; height: 2px;
+  border-radius: 2px; background: var(--accent-ink);
+  box-shadow: 0 5px 0 var(--accent-ink);
+}
+.top a { color: var(--muted); font-size: 15px; text-decoration: none; min-height: 44px; display: inline-flex; align-items: center; }
+
+.intro h1 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 34px;
+  line-height: 1.08;
+  letter-spacing: -0.015em;
+  margin: 32px 0 12px;
+  text-wrap: balance;
+}
+@media (min-width: 720px) { .intro h1 { font-size: 52px; max-width: 16em; } }
+.lede { margin: 0; color: var(--muted); font-size: 17px; max-width: 34em; }
+
+.billing {
+  display: inline-flex; gap: 4px; margin-top: 24px; padding: 4px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 999px;
+}
+.billing button {
+  min-height: 44px; padding: 0 16px; border: 0; border-radius: 999px;
+  background: transparent; color: var(--muted); font-weight: 500; font-size: 15px; cursor: pointer;
+}
+.billing button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+
+html:not(.samples) [data-sample] { display: none !important; }
+.yearly-deal { margin: 10px 0 0; font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.yearly-deal strong { color: var(--accent); font-weight: 600; }
+
+/* Phone only: every plan and price in the first screen. Each row jumps to its full card. */
+.glance { margin-top: 12px; }
+.glance-list {
+  list-style: none; margin: 0; padding: 0;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 18px;
+}
+.glance-list li + li { border-top: 1px solid var(--line); }
+.glance-row {
+  display: grid; grid-template-columns: 1fr auto; column-gap: 12px; align-items: center;
+  min-height: 52px; padding: 6px 16px; color: inherit; text-decoration: none;
+}
+.glance-list .is-pick { border-radius: 4px; box-shadow: 0 0 0 2px var(--accent); position: relative; }
+.glance-name { display: block; font-family: var(--font-display); font-weight: 700; font-size: 17px; line-height: 1.2; }
+.glance-sub, .glance-bill { display: block; color: var(--muted); font-size: 13px; line-height: 1.35; }
+.glance-cost { text-align: right; font-variant-numeric: tabular-nums; }
+.glance-amount { display: block; font-family: var(--font-display); font-weight: 700; font-size: 20px; line-height: 1.2; }
+.step-up { display: block; color: var(--accent); font-size: 13px; font-weight: 600; line-height: 1.35; }
+.glance .cta { margin-top: 12px; background: var(--accent); color: var(--accent-ink); }
+.terms { margin: 8px 0 0; color: var(--muted); font-size: 13px; line-height: 1.4; }
+.glance .terms { text-align: center; text-wrap: balance; }
+.plan .step-up { margin: -12px 0 20px; font-size: 14px; }
+.plan { scroll-margin-top: 16px; }
+@media (min-width: 860px) { .glance { display: none; } }
+@media (max-width: 719px) {
+  .wrap { padding-top: 8px; }
+  .intro h1 { margin: 12px 0 8px; }
+  .lede { font-size: 16px; }
+  .lede-more { display: none; }
+  .billing { margin-top: 14px; }
+  .billing button { padding: 0 14px; font-size: 14px; }
+}
+
+.plans { display: grid; gap: 16px; margin-top: 20px; }
+@media (min-width: 860px) { .plans { grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .samples .plans { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1040px) { .samples .plans { grid-template-columns: repeat(4, 1fr); gap: 16px; } .samples .plan { padding: 20px; } }
+
+.plan {
+  display: flex; flex-direction: column;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 18px;
+  padding: 24px;
+}
+.plan.featured { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.tag {
+  align-self: flex-start; margin-bottom: 12px; padding: 4px 10px; border-radius: 999px;
+  background: var(--accent); color: var(--accent-ink); font-size: 13px; font-weight: 600;
+}
+.plan h2 { margin: 0; font-family: var(--font-display); font-size: 26px; line-height: 1.1; }
+.blurb { margin: 6px 0 20px; color: var(--muted); }
+
+.price { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
+.amount {
+  font-family: var(--font-display); font-size: 48px; font-weight: 700; line-height: 1;
+  letter-spacing: -0.02em; font-variant-numeric: tabular-nums;
+}
+.unit { color: var(--muted); font-size: 15px; }
+.price-note { min-height: 1.5em; margin: 8px 0 20px; color: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums; }
+
+.cta {
+  display: flex; align-items: center; justify-content: center;
+  min-height: 48px; padding: 0 16px; border-radius: 12px;
+  background: var(--ink); color: var(--paper);
+  font-weight: 600; text-decoration: none;
+}
+.plan:not(.featured) .cta { background: transparent; color: var(--ink); border: 1px solid var(--line); }
+.plan.featured .cta { background: var(--accent); color: var(--accent-ink); }
+
+.features {
+  list-style: none; margin: 24px 0 0; padding: 20px 0 0;
+  border-top: 1px solid var(--line); display: grid; gap: 12px;
+}
+.features li { position: relative; padding-left: 22px; }
+.features li::before {
+  content: ""; position: absolute; left: 2px; top: 0.5em;
+  width: 8px; height: 8px; border-radius: 50%; background: var(--accent);
+}
+
+.included { margin-top: 48px; }
+.included h2, .faq h2 {
+  margin: 0 0 12px; font-family: var(--font-display); font-size: 22px; line-height: 1.2;
+}
+.included ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.included li { padding: 14px 0; border-top: 1px solid var(--line); }
+@media (min-width: 720px) { .included ul { grid-template-columns: 1fr 1fr; column-gap: 32px; } }
+
+.faq { margin-top: 48px; max-width: 44em; }
+.faq details { border-top: 1px solid var(--line); }
+.faq details:last-child { border-bottom: 1px solid var(--line); }
+.faq summary {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  min-height: 56px; cursor: pointer; font-weight: 600; list-style: none;
+}
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: "+"; font-size: 22px; font-weight: 400; color: var(--muted); }
+.faq details[open] summary::after { content: "\2013"; }
+.faq details p { margin: 0 0 18px; color: var(--muted); max-width: 40em; }
+
+.foot { margin-top: 48px; color: var(--muted); font-size: 14px; }
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="brand"><span class="brand-mark" aria-hidden="true"></span>Clipnote</div>
+    <a href="#">Log in</a>
+  </header>
+
+  <section class="intro">
+    <h1>Plans for the meetings you actually run</h1>
+    <p class="lede">Clipnote records your calls, writes a transcript, and pulls out the summary and action items. <span class="lede-more">Start free. Upgrade when meetings get longer or your team starts sharing notes.</span></p>
+
+    <div class="billing" role="group" aria-label="Billing period">
+      <button type="button" id="b-monthly" aria-pressed="true" data-mode="monthly">Monthly</button>
+      <button type="button" id="b-annual" aria-pressed="false" data-mode="annual">Annual, 3 months free on Pro</button>
+    </div>
+    <p class="yearly-deal">Pro yearly: <strong data-deal>3 months free.</strong> <span data-deal-sum>$108 instead of $144.</span></p>
+  </section>
+
+  <main>
+    <nav class="glance" aria-label="Plans at a glance">
+      <ul class="glance-list">
+        <li><a class="glance-row" href="#team">
+          <span><span class="glance-name">Team</span><span class="glance-sub">Shared folders, 3 seats or more</span></span>
+          <span class="glance-cost"><span class="glance-amount" data-amount="team">$20</span><span class="glance-bill" data-bill="team">a seat, a month</span></span>
+        </a></li>
+        <li class="is-pick"><a class="glance-row" href="#pro">
+          <span><span class="glance-name">Pro</span><span class="glance-sub">Unlimited meetings, up to 3 hours</span><span class="step-up" data-step-up data-sample></span></span>
+          <span class="glance-cost"><span class="glance-amount" data-amount="pro">$12</span><span class="glance-bill" data-bill="pro">a month</span></span>
+        </a></li>
+        <li data-sample><a class="glance-row" href="#plus">
+          <span><span class="glance-name">Plus</span><span class="glance-sub"><span data-fill="plusShort"></span></span></span>
+          <span class="glance-cost"><span class="glance-amount" data-amount="plus"></span><span class="glance-bill" data-bill="plus"></span></span>
+        </a></li>
+        <li><a class="glance-row" href="#starter">
+          <span><span class="glance-name">Starter</span><span class="glance-sub">5 meetings, up to 30 minutes</span></span>
+          <span class="glance-cost"><span class="glance-amount">$0</span><span class="glance-bill">forever</span></span>
+        </a></li>
+      </ul>
+      <a class="cta" href="#" aria-describedby="glance-terms">Start 14-day Pro trial</a>
+      <p class="terms" id="glance-terms"><span data-after-trial>Then $12 a month.</span> <span data-sample data-fill="trialTerms"></span></p>
+    </nav>
+
+    <section class="plans" aria-label="Plans">
+
+      <article class="plan" id="team">
+        <h2>Team</h2>
+        <p class="blurb">For groups that share notes and need admin controls.</p>
+        <div class="price"><span class="amount" data-amount="team">$20</span><span class="unit">per seat, per month</span></div>
+        <p class="price-note" data-note="team">Billed monthly, 3 seat minimum</p>
+        <a class="cta" href="#">Start team trial</a>
+        <ul class="features">
+          <li>Everything in Pro</li>
+          <li>Shared folders for each team</li>
+          <li>Admin controls and usage reports</li>
+          <li>Single sign-on with Google Workspace or Okta</li>
+          <li>Retention settings for audio and notes</li>
+          <li>Support replies within one business day</li>
+        </ul>
+      </article>
+
+      <article class="plan featured" id="pro">
+        <span class="tag" data-popular>Recommended for frequent meetings</span>
+        <h2>Pro</h2>
+        <p class="blurb">For anyone who runs a lot of meetings.</p>
+        <div class="price"><span class="amount" data-amount="pro">$12</span><span class="unit">per month</span></div>
+        <p class="price-note" data-note="pro">Billed monthly</p>
+        <span class="step-up" data-step-up data-sample></span>
+        <a class="cta" href="#">Start 14-day trial</a>
+        <p class="terms"><span data-after-trial>Then $12 a month.</span> <span data-sample data-fill="trialTerms"></span></p>
+        <ul class="features">
+          <li>Unlimited meetings</li>
+          <li>Up to 3 hours per meeting</li>
+          <li>1 year of history</li>
+          <li>Custom summary templates</li>
+          <li>Export to Notion and Google Docs</li>
+          <li>Auto-join from your calendar</li>
+        </ul>
+      </article>
+
+      <!-- SAMPLE: the whole Plus plan. Its values are in CLIPNOTE at the top of the file. -->
+      <article class="plan" id="plus" data-sample>
+        <h2>Plus</h2>
+        <p class="blurb" data-fill="plusBlurb"></p>
+        <div class="price"><span class="amount" data-amount="plus"></span><span class="unit">per month</span></div>
+        <p class="price-note" data-note="plus"></p>
+        <a class="cta" href="#">Choose Plus</a>
+        <ul class="features">
+          <li data-fill="plusMeetings"></li>
+          <li data-fill="plusLength"></li>
+          <li data-fill="plusHistory"></li>
+          <li>Summary and action items</li>
+          <li>Markdown export</li>
+        </ul>
+      </article>
+
+      <article class="plan" id="starter">
+        <h2>Starter</h2>
+        <p class="blurb">For trying Clipnote on your own calls.</p>
+        <div class="price"><span class="amount">$0</span><span class="unit">forever</span></div>
+        <p class="price-note">No card needed</p>
+        <a class="cta" href="#">Start free</a>
+        <ul class="features">
+          <li>5 meetings a month</li>
+          <li>Up to 30 minutes per meeting</li>
+          <li>7 days of history</li>
+          <li>Summary and action items</li>
+          <li>Markdown export</li>
+        </ul>
+      </article>
+
+    </section>
+
+    <section class="included">
+      <h2>Included in every plan</h2>
+      <ul>
+        <li>Transcripts with speaker labels</li>
+        <li>Search across every transcript you have</li>
+        <li>A consent prompt at the start of each recording</li>
+        <li>Markdown and plain text export</li>
+      </ul>
+    </section>
+
+    <section class="faq">
+      <h2>Questions</h2>
+      <details>
+        <summary>Can I change plans later?</summary>
+        <p>Yes. Upgrades take effect right away, and we charge only the difference for the rest of the period. Downgrades start on your next billing date.</p>
+      </details>
+      <details>
+        <summary>What counts as a meeting?</summary>
+        <p>Each recording session counts once, even if you pause it. A meeting that runs past your plan's length limit is cut off at the limit, and notes are still made for the part we kept.</p>
+      </details>
+      <details>
+        <summary>How long do you keep audio?</summary>
+        <p>Audio is deleted 30 days after a meeting on every plan. Team admins can change that in settings.</p>
+      </details>
+      <details>
+        <summary>Do you train models on my recordings?</summary>
+        <p>No. Recordings are used only to make your notes.</p>
+      </details>
+    </section>
+  </main>
+
+  <p class="foot">Prices in US dollars. Taxes are added at checkout where they apply.</p>
+</div>
+
+<script>
+(function () {
+  var prices = CLIPNOTE.prices;
+  var samples = CLIPNOTE.samples;
+  var buttons = document.querySelectorAll(".billing button");
+
+  function each(selector, fn) { document.querySelectorAll(selector).forEach(fn); }
+  function text(selector, value) { each(selector, function (el) { el.textContent = value; }); }
+  function perMonth(id, mode) { return mode === "annual" ? prices[id].yearly / 12 : prices[id].monthly; }
+  function money(n) { return "$" + (Number.isInteger(n) ? n : n.toFixed(2)); }
+
+  // "3 months free" only when the yearly price is a whole number of months cheaper.
+  function deal(id) {
+    var p = prices[id];
+    var saved = p.monthly * 12 - p.yearly;
+    var months = saved / p.monthly;
+    return Number.isInteger(months) ? months + " months free" : "save " + money(saved);
+  }
+
+  function setMode(mode) {
+    var annual = mode === "annual";
+    buttons.forEach(function (b) {
+      b.setAttribute("aria-pressed", String(b.dataset.mode === mode));
+    });
+    each("[data-amount]", function (el) { el.textContent = money(perMonth(el.dataset.amount, mode)); });
+    each("[data-bill]", function (el) {
+      var id = el.dataset.bill;
+      if (!prices[id]) return;
+      var seat = id === "team" ? "a seat, " : "";
+      el.textContent = annual ? seat + money(prices[id].yearly) + " a year" : seat + "a month";
+    });
+    each("[data-note]", function (el) {
+      var id = el.dataset.note;
+      var team = id === "team";
+      el.textContent = annual
+        ? "Billed yearly at " + money(prices[id].yearly) + (team ? " per seat" : "") +
+          " instead of " + money(prices[id].monthly * 12) + (team ? ", 3 seat minimum" : "")
+        : "Billed monthly" + (team ? ", 3 seat minimum" : "");
+    });
+    text("[data-step-up]", money(perMonth("pro", mode) - perMonth("plus", mode)) + " more than Plus, no meeting limit");
+    text("[data-after-trial]", "Then " + (annual ? money(prices.pro.yearly) + " a year." : money(prices.pro.monthly) + " a month."));
+  }
+
+  text("[data-mode='annual']", "Annual, " + deal("pro") + " on Pro");
+  text("[data-deal]", deal("pro") + ".");
+  text("[data-deal-sum]", money(prices.pro.yearly) + " instead of " + money(prices.pro.monthly * 12) + ".");
+
+  if (CLIPNOTE.showSamples) {
+    each("[data-fill]", function (el) { el.textContent = samples[el.dataset.fill]; });
+    text("[data-fill='plusShort']", samples.plusMeetings.replace(" a month", "") + ", " +
+      samples.plusLength.replace(" per meeting", "").toLowerCase());
+    text("[data-popular]", samples.popularTag);
+  }
+
+  buttons.forEach(function (b) {
+    b.addEventListener("click", function () { setMode(b.dataset.mode); });
+  });
+  setMode("monthly");
+})();
+</script>
+</body>
+</html>
