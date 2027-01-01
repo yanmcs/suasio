@@ -18,26 +18,26 @@ Suasio is a skill for Claude Code, Codex and Google Antigravity. It finds where 
 <p align="center">20 principles, each with an example from a product you know</p>
 
 <p align="center">
-  <a href="#hicks-law"><img src="docs/media/brands/google.svg" width="40" alt="Google: Hick's law" title="Google: Hick's law"></a>
-  <a href="#von-restorff"><img src="docs/media/brands/linear.svg" width="40" alt="Linear: Von Restorff effect" title="Linear: Von Restorff effect"></a>
-  <a href="#processing-fluency"><img src="docs/media/brands/applepay.svg" width="40" alt="Apple Pay: Processing fluency" title="Apple Pay: Processing fluency"></a>
-  <a href="#social-proof"><img src="docs/media/brands/airbnb.svg" width="40" alt="Airbnb: Social proof" title="Airbnb: Social proof"></a>
-  <a href="#reciprocity"><img src="docs/media/brands/hubspot.svg" width="40" alt="HubSpot: Reciprocity" title="HubSpot: Reciprocity"></a>
-  <a href="#foot-in-the-door"><img src="docs/media/brands/openai.svg" width="40" alt="ChatGPT: Foot in the door" title="ChatGPT: Foot in the door"></a>
-  <a href="#progressive-disclosure"><img src="docs/media/brands/stripe.svg" width="40" alt="Stripe: Progressive disclosure" title="Stripe: Progressive disclosure"></a>
-  <a href="#default-effect"><img src="docs/media/brands/calendly.svg" width="40" alt="Calendly: Default effect" title="Calendly: Default effect"></a>
-  <a href="#endowment-effect"><img src="docs/media/brands/notion.svg" width="40" alt="Notion: Endowment effect" title="Notion: Endowment effect"></a>
-  <a href="#ikea-effect"><img src="docs/media/brands/figma.svg" width="40" alt="Figma: IKEA effect" title="Figma: IKEA effect"></a>
-  <a href="#zeigarnik-effect"><img src="docs/media/brands/linkedin.svg" width="40" alt="LinkedIn: Zeigarnik effect" title="LinkedIn: Zeigarnik effect"></a>
-  <a href="#goal-gradient"><img src="docs/media/brands/starbucks.svg" width="40" alt="Starbucks: Goal gradient" title="Starbucks: Goal gradient"></a>
-  <a href="#choice-overload"><img src="docs/media/brands/spotify.svg" width="40" alt="Spotify: Choice overload" title="Spotify: Choice overload"></a>
-  <a href="#anchoring"><img src="docs/media/brands/apple.svg" width="40" alt="Apple: Anchoring" title="Apple: Anchoring"></a>
-  <a href="#decoy-effect"><img src="docs/media/brands/economist.svg" width="40" alt="The Economist: Decoy effect" title="The Economist: Decoy effect"></a>
-  <a href="#framing"><img src="docs/media/brands/dropbox.svg" width="40" alt="Dropbox: Framing" title="Dropbox: Framing"></a>
-  <a href="#scarcity"><img src="docs/media/brands/bookingdotcom.svg" width="40" alt="Booking.com: Scarcity and urgency" title="Booking.com: Scarcity and urgency"></a>
-  <a href="#labor-illusion"><img src="docs/media/brands/kayak.svg" width="40" alt="Kayak: Labor illusion" title="Kayak: Labor illusion"></a>
-  <a href="#peak-end"><img src="docs/media/brands/uber.svg" width="40" alt="Uber: Peak-end rule" title="Uber: Peak-end rule"></a>
-  <a href="#loss-aversion"><img src="docs/media/brands/duolingo.svg" width="40" alt="Duolingo: Loss aversion" title="Duolingo: Loss aversion"></a>
+  <a href="#hicks-law"><img src="docs/media/brands/google.svg" width="36" alt="Google: Hick's law" title="Google: Hick's law"></a>
+  <a href="#von-restorff"><img src="docs/media/brands/linear.svg" width="36" alt="Linear: Von Restorff effect" title="Linear: Von Restorff effect"></a>
+  <a href="#processing-fluency"><img src="docs/media/brands/applepay.svg" width="36" alt="Apple Pay: Processing fluency" title="Apple Pay: Processing fluency"></a>
+  <a href="#social-proof"><img src="docs/media/brands/airbnb.svg" width="36" alt="Airbnb: Social proof" title="Airbnb: Social proof"></a>
+  <a href="#reciprocity"><img src="docs/media/brands/hubspot.svg" width="36" alt="HubSpot: Reciprocity" title="HubSpot: Reciprocity"></a>
+  <a href="#foot-in-the-door"><img src="docs/media/brands/openai.svg" width="36" alt="ChatGPT: Foot in the door" title="ChatGPT: Foot in the door"></a>
+  <a href="#progressive-disclosure"><img src="docs/media/brands/stripe.svg" width="36" alt="Stripe: Progressive disclosure" title="Stripe: Progressive disclosure"></a>
+  <a href="#default-effect"><img src="docs/media/brands/calendly.svg" width="36" alt="Calendly: Default effect" title="Calendly: Default effect"></a>
+  <a href="#endowment-effect"><img src="docs/media/brands/notion.svg" width="36" alt="Notion: Endowment effect" title="Notion: Endowment effect"></a>
+  <a href="#ikea-effect"><img src="docs/media/brands/figma.svg" width="36" alt="Figma: IKEA effect" title="Figma: IKEA effect"></a>
+  <a href="#zeigarnik-effect"><img src="docs/media/brands/linkedin.svg" width="36" alt="LinkedIn: Zeigarnik effect" title="LinkedIn: Zeigarnik effect"></a>
+  <a href="#goal-gradient"><img src="docs/media/brands/starbucks.svg" width="36" alt="Starbucks: Goal gradient" title="Starbucks: Goal gradient"></a>
+  <a href="#choice-overload"><img src="docs/media/brands/spotify.svg" width="36" alt="Spotify: Choice overload" title="Spotify: Choice overload"></a>
+  <a href="#anchoring"><img src="docs/media/brands/apple.svg" width="36" alt="Apple: Anchoring" title="Apple: Anchoring"></a>
+  <a href="#decoy-effect"><img src="docs/media/brands/economist.svg" width="36" alt="The Economist: Decoy effect" title="The Economist: Decoy effect"></a>
+  <a href="#framing"><img src="docs/media/brands/dropbox.svg" width="36" alt="Dropbox: Framing" title="Dropbox: Framing"></a>
+  <a href="#scarcity"><img src="docs/media/brands/bookingdotcom.svg" width="36" alt="Booking.com: Scarcity and urgency" title="Booking.com: Scarcity and urgency"></a>
+  <a href="#labor-illusion"><img src="docs/media/brands/kayak.svg" width="36" alt="Kayak: Labor illusion" title="Kayak: Labor illusion"></a>
+  <a href="#peak-end"><img src="docs/media/brands/uber.svg" width="36" alt="Uber: Peak-end rule" title="Uber: Peak-end rule"></a>
+  <a href="#loss-aversion"><img src="docs/media/brands/duolingo.svg" width="36" alt="Duolingo: Loss aversion" title="Duolingo: Loss aversion"></a>
 </p>
 
 ## Install
