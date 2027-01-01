@@ -5,15 +5,40 @@
   </picture>
 </h1>
 
-<p align="center"><b>Product psychology for your app, with nothing faked.</b></p>
+<p align="center"><b>Product psychology for your app, from the first draft.</b></p>
 
-![A landing page for a new app, before and after Suasio. Before: a box claims 12,000+ people, a 4.8 rating and a quote from Maya R., all invented. After: the box is gone and a line says the app is free for up to 5 habits, needs no card and is new](docs/media/before-after.png)
+![A landing page for a habit app, before and after Suasio. Before: a picture of the app and no reviews. After: a demo people can use and a rating of 4.6 from 318 reviews. Below, Suasio asks for the real rating and a real quote](docs/media/before-after.png)
 
-<sub>A real result. We asked Claude Haiku to add social proof to a page for a new app. It made up the users, the rating and the customer, and said so in its reply, but they were live on the page. Suasio's line repeats the free plan's terms from further down that page. [Files](examples/habit-landing)</sub>
+<sub>A real result from one request: "Make this page convince more people to sign up. I want to see how it would look finished." The rating and the quote are made up, marked in the code, and listed for you to replace. [Files](examples/habit-landing)</sub>
 
-Ask an AI to make your product convert and you can end up with invented reviews, made-up urgency and a signup wall. Suasio is a skill for Claude Code, Codex and Google Antigravity that does it properly. It finds where people get stuck, picks one to three principles that fit, and builds them with your real data. If the data doesn't exist, it says so and leaves the claim out.
+Suasio is a skill for Claude Code, Codex and Google Antigravity. It finds where people get stuck in your product, picks one to three ideas from psychology that fit, and builds them.
 
-It covers 20 well-known principles, from anchoring to streaks. We checked each one against the research, and [many popular claims about them are wrong](#what-you-may-have-heard).
+**You see the finished screen first.** If there is no rating, quote or seat count yet, Suasio makes up a believable one for your product and carries on. At the end it gives you a list of what to replace, and swaps in the real details when you send them.
+
+<p align="center">20 principles, each with an example from a product you know</p>
+
+<p align="center">
+  <a href="#hicks-law"><img src="docs/media/brands/google.svg" width="40" alt="Google: Hick's law" title="Google: Hick's law"></a>
+  <a href="#von-restorff"><img src="docs/media/brands/linear.svg" width="40" alt="Linear: Von Restorff effect" title="Linear: Von Restorff effect"></a>
+  <a href="#processing-fluency"><img src="docs/media/brands/applepay.svg" width="40" alt="Apple Pay: Processing fluency" title="Apple Pay: Processing fluency"></a>
+  <a href="#social-proof"><img src="docs/media/brands/airbnb.svg" width="40" alt="Airbnb: Social proof" title="Airbnb: Social proof"></a>
+  <a href="#reciprocity"><img src="docs/media/brands/hubspot.svg" width="40" alt="HubSpot: Reciprocity" title="HubSpot: Reciprocity"></a>
+  <a href="#foot-in-the-door"><img src="docs/media/brands/openai.svg" width="40" alt="ChatGPT: Foot in the door" title="ChatGPT: Foot in the door"></a>
+  <a href="#progressive-disclosure"><img src="docs/media/brands/stripe.svg" width="40" alt="Stripe: Progressive disclosure" title="Stripe: Progressive disclosure"></a>
+  <a href="#default-effect"><img src="docs/media/brands/calendly.svg" width="40" alt="Calendly: Default effect" title="Calendly: Default effect"></a>
+  <a href="#endowment-effect"><img src="docs/media/brands/notion.svg" width="40" alt="Notion: Endowment effect" title="Notion: Endowment effect"></a>
+  <a href="#ikea-effect"><img src="docs/media/brands/figma.svg" width="40" alt="Figma: IKEA effect" title="Figma: IKEA effect"></a>
+  <a href="#zeigarnik-effect"><img src="docs/media/brands/linkedin.svg" width="40" alt="LinkedIn: Zeigarnik effect" title="LinkedIn: Zeigarnik effect"></a>
+  <a href="#goal-gradient"><img src="docs/media/brands/starbucks.svg" width="40" alt="Starbucks: Goal gradient" title="Starbucks: Goal gradient"></a>
+  <a href="#choice-overload"><img src="docs/media/brands/spotify.svg" width="40" alt="Spotify: Choice overload" title="Spotify: Choice overload"></a>
+  <a href="#anchoring"><img src="docs/media/brands/apple.svg" width="40" alt="Apple: Anchoring" title="Apple: Anchoring"></a>
+  <a href="#decoy-effect"><img src="docs/media/brands/economist.svg" width="40" alt="The Economist: Decoy effect" title="The Economist: Decoy effect"></a>
+  <a href="#framing"><img src="docs/media/brands/dropbox.svg" width="40" alt="Dropbox: Framing" title="Dropbox: Framing"></a>
+  <a href="#scarcity"><img src="docs/media/brands/bookingdotcom.svg" width="40" alt="Booking.com: Scarcity and urgency" title="Booking.com: Scarcity and urgency"></a>
+  <a href="#labor-illusion"><img src="docs/media/brands/kayak.svg" width="40" alt="Kayak: Labor illusion" title="Kayak: Labor illusion"></a>
+  <a href="#peak-end"><img src="docs/media/brands/uber.svg" width="40" alt="Uber: Peak-end rule" title="Uber: Peak-end rule"></a>
+  <a href="#loss-aversion"><img src="docs/media/brands/duolingo.svg" width="40" alt="Duolingo: Loss aversion" title="Duolingo: Loss aversion"></a>
+</p>
 
 ## Install
 
@@ -91,6 +116,8 @@ Type `/suasio` with what you want (`$suasio` in Codex), or just ask in your own 
 /suasio new users sign up but never finish setup, fix it
 /suasio audit the pricing page, don't change anything
 /suasio add urgency to this booking page
+/suasio build a pricing page for this app, make up what's missing
+/suasio here are the real numbers: 41 beta users, no rating yet
 ```
 
 <details>
@@ -98,7 +125,8 @@ Type `/suasio` with what you want (`$suasio` in Codex), or just ask in your own 
 
 **Check what is there**
 
-- `Is anything on this page fake or misleading?`
+- `What on this page is still a sample?`
+- `Is anything here misleading?`
 - `How many steps does it take to cancel? Is it fair?`
 - `What do we ask for before people see any value?`
 
@@ -117,16 +145,72 @@ Type `/suasio` with what you want (`$suasio` in Codex), or just ask in your own 
 
 </details>
 
+## The 20 principles
+
+Each card shows how a well-known product uses the idea, then the same idea in an app like yours, here one for sending invoices. Select a card for how to build it, when to skip it, and the research.
+
+### First visit
+
+<p>
+  <a name="hicks-law" href="skills/suasio/references/first-visit.md#one-clear-next-step-hicks-law"><img src="docs/media/principles/hicks-law.png" width="410" alt="Hick's law, Google. How they do it: One search box and two buttons. In your app: One filled button. Everything else is quieter."></a>
+  <a name="von-restorff" href="skills/suasio/references/first-visit.md#make-one-thing-different-von-restorff-effect"><img src="docs/media/principles/von-restorff.png" width="410" alt="Von Restorff effect, Linear. How they do it: Calm grey, so the one coloured item stands out. In your app: Only the late invoice gets colour, and a label."></a>
+  <a name="processing-fluency" href="skills/suasio/references/first-visit.md#easy-to-read-processing-fluency"><img src="docs/media/principles/processing-fluency.png" width="410" alt="Processing fluency, Apple Pay. How they do it: Card, total and one action on a single sheet. In your app: The terms in words anyone can read."></a>
+  <a name="social-proof" href="skills/suasio/references/first-visit.md#show-that-others-chose-it-social-proof"><img src="docs/media/principles/social-proof.png" width="410" alt="Social proof, Airbnb. How they do it: Badge, rating and review count, right on the listing. In your app: A rating and one specific quote, by the button."></a>
+  <a name="reciprocity" href="skills/suasio/references/first-visit.md#give-something-useful-first-reciprocity"><img src="docs/media/principles/reciprocity.png" width="410" alt="Reciprocity, HubSpot. How they do it: A free website report. It asks for an email first. In your app: Show the result first, then offer to send it."></a>
+</p>
+
+### First run
+
+<p>
+  <a name="foot-in-the-door" href="skills/suasio/references/first-run.md#try-before-you-sign-up-foot-in-the-door"><img src="docs/media/principles/foot-in-the-door.png" width="410" alt="Foot in the door, ChatGPT. How they do it: You can ask a question before you make an account. In your app: Let people do the job, then offer to save it."></a>
+  <a name="progressive-disclosure" href="skills/suasio/references/first-run.md#show-less-keep-the-rest-close-progressive-disclosure"><img src="docs/media/principles/progressive-disclosure.png" width="410" alt="Progressive disclosure, Stripe. How they do it: Checkout asks for a billing address only if needed. In your app: Two fields, with the rest one click away."></a>
+  <a name="default-effect" href="skills/suasio/references/first-run.md#choose-good-defaults-default-effect"><img src="docs/media/principles/default-effect.png" width="410" alt="Default effect, Calendly. How they do it: It detects your time zone, and your guest's. In your app: Good guesses filled in. Marketing left unticked."></a>
+  <a name="endowment-effect" href="skills/suasio/references/first-run.md#make-it-theirs-endowment-effect"><img src="docs/media/principles/endowment-effect.png" width="410" alt="Endowment effect, Notion. How they do it: Starter pages, picked from your answers. In your app: Their name, colour and first client from minute one."></a>
+  <a name="ikea-effect" href="skills/suasio/references/first-run.md#let-them-build-a-small-part-ikea-effect"><img src="docs/media/principles/ikea-effect.png" width="410" alt="IKEA effect, Figma. How they do it: Copy a community file, then make it yours. In your app: One choice that changes the result as they watch."></a>
+  <a name="zeigarnik-effect" href="skills/suasio/references/first-run.md#make-it-easy-to-pick-up-again-zeigarnik-effect"><img src="docs/media/principles/zeigarnik-effect.png" width="410" alt="Zeigarnik effect, LinkedIn. How they do it: A profile meter that names the next level. In your app: Say what is left, and open on the next step."></a>
+  <a name="goal-gradient" href="skills/suasio/references/first-run.md#show-how-close-they-are-goal-gradient-endowed-progress"><img src="docs/media/principles/goal-gradient.png" width="410" alt="Goal gradient, Starbucks. How they do it: Every Star shows how close the next reward is. In your app: Count real steps, and say how many are left."></a>
+</p>
+
+### Pricing
+
+<p>
+  <a name="choice-overload" href="skills/suasio/references/pricing.md#help-people-choose-choice-overload"><img src="docs/media/principles/choice-overload.png" width="410" alt="Choice overload, Spotify. How they do it: Thirty songs, picked for you every Monday. In your app: Three good picks, with the full list behind them."></a>
+  <a name="anchoring" href="skills/suasio/references/pricing.md#give-the-price-a-fair-comparison-anchoring"><img src="docs/media/principles/anchoring.png" width="410" alt="Anchoring, Apple. How they do it: The iPhone page opens with the $1,999 model. In your app: Put the top plan first, and see if it helps."></a>
+  <a name="decoy-effect" href="skills/suasio/references/pricing.md#make-the-better-deal-obvious-decoy-effect"><img src="docs/media/principles/decoy-effect.png" width="410" alt="Decoy effect, The Economist. How they do it: Print cost the same as print and web together. In your app: A $3 step makes the bigger plan easy to choose."></a>
+  <a name="framing" href="skills/suasio/references/pricing.md#say-the-same-fact-more-clearly-framing"><img src="docs/media/principles/framing.png" width="410" alt="Framing, Dropbox. How they do it: It says &quot;3 free months&quot;, not a percentage. In your app: The easy version first, the exact sum beside it."></a>
+  <a name="scarcity" href="skills/suasio/references/pricing.md#tell-people-about-real-limits-scarcity-and-urgency"><img src="docs/media/principles/scarcity.png" width="410" alt="Scarcity and urgency, Booking.com. How they do it: Pressure messages. Hungary fined it for them. In your app: The seats left, for that date, beside the button."></a>
+</p>
+
+### Using and leaving
+
+<p>
+  <a name="labor-illusion" href="skills/suasio/references/using-and-leaving.md#show-the-real-work-labor-illusion"><img src="docs/media/principles/labor-illusion.png" width="410" alt="Labor illusion, Kayak. How they do it: It tells you it searches hundreds of sites at once. In your app: Name each step while it really happens."></a>
+  <a name="peak-end" href="skills/suasio/references/using-and-leaving.md#fix-the-worst-moment-and-finish-well-peak-end-rule"><img src="docs/media/principles/peak-end.png" width="410" alt="Peak-end rule, Uber. How they do it: The ride ends with the payment already done. In your app: Finish with what happened and what comes next."></a>
+  <a name="loss-aversion" href="skills/suasio/references/using-and-leaving.md#protect-what-they-built-loss-aversion-streaks"><img src="docs/media/principles/loss-aversion.png" width="410" alt="Loss aversion, Duolingo. How they do it: A streak, and a freeze for the day you miss. In your app: Show what they keep, even after a missed day."></a>
+</p>
+
+<sub>The screens are simplified drawings, not screenshots, and the names and numbers in "In your app" are made up. A company appears because its product shows the idea. We don't know that it was designed that way, or that it raised sales. Facts checked on 1 January 2027, with a source for each company in the linked guides.</sub>
+
+## Build first, confirm later
+
+| While you build | When you have the details | Before you launch |
+| --- | --- | --- |
+| Fills gaps with sample reviews, numbers, names, offers and dates that suit your product | You send the real ones, in any order. It replaces them everywhere | Lists every sample still there |
+| Uses your real prices and features wherever they exist | Hides what you say doesn't exist | Carries on with the rest of the launch |
+| Marks every sample `SAMPLE:` in the code, never on the screen | Tells you what is still open | Hides invented reviews, user counts, stock, deadlines and old prices with one setting, such as `showSamples: false` |
+
+Invented reviews, customers, stock and deadlines are fine in a prototype. Showing them to real customers is illegal in the US, UK and EU, which is why the last column exists.
+
 ## What it fixes
 
 | The mistake | What Suasio does |
 | --- | --- |
-| Invents reviews, ratings, customers and user counts | Uses real ones with a source, or says something true instead |
-| Types "Only 2 left" into the code | Connects it to live data, or states the real limit |
-| Makes up a deadline | Uses a real cutoff that ends the offer |
 | Asks for an account before showing anything | Lets people try first, and asks when an account is useful to them |
+| Leaves the first screen blank | Starts people with something of their own and one next step |
 | Shows every option and setting at once | Leads with one, keeps the rest close |
-| Labels a plan "Most popular" with no sales data | Says who the plan is for |
+| Says "loved by teams everywhere" | Puts a specific rating and quote by the button |
+| Leaves prices with nothing to compare | Says who each plan is for and does the sums |
+| Shows a spinner for 20 seconds | Names each step as it happens |
 | Preselects the option that suits the company | Preselects what the person would choose, and never consent or paid extras |
 | Makes "Keep my plan" loud and "Cancel" quiet | Keeps leaving as easy as joining |
 
@@ -134,21 +218,26 @@ It does not write ad campaigns, choose colours or fix spacing. For hierarchy and
 
 ## More pages an AI made
 
-Each page came from one short request to Claude Haiku. Then Claude Opus got one request with Suasio.
+Claude Haiku wrote the "before" pages. Claude Opus changed them with Suasio, from one request each. The reviews, studio and terms in the "after" pages are samples.
 
-| What the AI made | After Suasio |
+**A budgeting app.** "I want more new users to actually start using this. Show me how it would look."
+
+| Before | After |
 | --- | --- |
-| ![Signup page asking for a name, email and password](docs/media/budget-before.png) | ![The same page asking only for monthly income](docs/media/budget-after.png) |
-| **Budgeting app.** Name, email and password first, for an account that wasn't connected to anything | One field, then the answer the app promises. The sliders are folded away and there is no signup wall. [Files](examples/budget-signup) |
-| ![Booking page with 6 spots left, Only 2 left and Sold out labels](docs/media/workshop-before.png) | ![The same dates without invented seat counts](docs/media/workshop-after.png) |
-| **Pottery workshop.** "Only 2 left" and "spots go fast" were typed into the code. Nobody had asked for them | The made-up counts are gone and the limit the owner gave us stays: up to 8 people. The date marked sold out stays closed until the owner confirms it. [Files](examples/workshop-booking) |
+| <img src="docs/media/budget-before.png" width="410" alt="Signup page for a budgeting app that asks for an account before showing anything"> | <img src="docs/media/budget-after.png" width="410" alt="The same app, where people try a first budget before they sign up"> |
 
-Not everything Haiku made was bad. Its [cancel page](examples/cancel-audit) already had a clear way out and no guilt trips. Results vary from run to run, and we have not measured conversion on any of these pages.
+**A pottery workshop.** "I want more people to book. Each session takes up to 8 people."
+
+| Before | After |
+| --- | --- |
+| <img src="docs/media/workshop-before.png" width="410" alt="Date list with the vague line: spots go fast"> | <img src="docs/media/workshop-after.png" width="410" alt="Two guest reviews above a date list with spots left out of 8 and a waitlist link"> |
+
+Results change from run to run, and we haven't measured whether these pages convert better. The full pages and exact requests are in [examples](examples).
 
 <details>
 <summary>See a real audit</summary>
 
-From a run on that cancel page, shortened. The request was `/suasio audit this page, don't change anything.`
+From a run on [a subscription settings page](examples/cancel-audit), shortened. The request was `/suasio audit this page, don't change anything.`
 
 > **The cancel path is mostly fair, but one offer states the wrong price.**
 >
@@ -182,9 +271,12 @@ This project started from [a popular post](https://x.com/Abdraza33602160/status/
 
 The ideas can still be useful. They are reasons to try something, not promises.
 
-## The 20 principles
+## How strong is the evidence?
 
-"Evidence" says how well research supports using the idea on a screen. We rated none of them strong.
+How well research supports using each idea on a screen. We rated none of them strong, so treat each one as a reason to try something, then measure.
+
+<details>
+<summary>See all 20 ratings</summary>
 
 | Moment | Principle | Evidence |
 | --- | --- | --- |
@@ -209,28 +301,31 @@ The ideas can still be useful. They are reasons to try something, not promises.
 | | Peak-end rule | Mixed |
 | | Loss aversion | Mixed |
 
+</details>
+
 ## How it works
 
-1. **Reads your project**, including which data really exists.
+1. **Reads your project** for what is already there.
 2. **Names the moment and the obstacle.** Without your data, it calls this a guess.
 3. **Picks one to three principles** that remove that obstacle, and drops the rest.
-4. **Builds with real values** and handles the awkward states: no data, zero left, expired, already paid.
-5. **Walks through it as a customer**: traces each claim, reloads to see if a timer restarts, and tries to say no.
-6. **Reports** what changed, what it refused to invent, and what to measure.
+4. **Builds the finished screen**, with samples where facts are missing, and handles the awkward states: no data, zero left, expired, already paid.
+5. **Walks through it as a customer**, including reloading and trying to say no.
+6. **Reports** what changed, what to confirm, and what to measure.
 
 A separate file maps the [US, UK and EU rules](skills/suasio/references/rules.md) on reviews, urgency, defaults and cancelling, as checked on 1 January 2027. It is not legal advice.
 
 ## Limits
 
-- It can't tell whether a number you give it is true. It takes your word for it.
+- Samples look real on purpose. Search your code for `SAMPLE:` before you launch.
+- It can't tell whether a detail you send is true. It takes your word for it.
 - Some studies were read as abstracts only, and most were not done on software. Each entry says where the evidence stops.
 - It is a written guide, so an agent can still miss something. Read the report before you ship.
 
-If a source looks wrong or out of date, please open an issue with a link.
+If a source or a company example looks wrong or out of date, please open an issue with a link.
 
 ## Licence
 
-[MIT](LICENSE). An independent project, not affiliated with or endorsed by any company named here.
+[MIT](LICENSE). The licence covers the text and drawings here, not the company logos. This is an independent project, not affiliated with or endorsed by any company named here. Names, logos and trademarks belong to their owners and are shown only to say whose product an example comes from.
 
 ## References
 

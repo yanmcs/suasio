@@ -92,13 +92,13 @@
   .session:hover { border-color: var(--accent); }
   .session input { position: absolute; opacity: 0; pointer-events: none; }
   .session.selected { border-color: var(--accent); background: var(--accent-soft); }
-  .session.soldout { opacity: .55; cursor: not-allowed; }
   .session .when { font-weight: 600; }
   .session .meta { color: var(--muted); font-size: 14px; }
   .badge {
     font-size: 13px; font-weight: 600; white-space: nowrap;
     padding: 4px 10px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line);
   }
+  .badge.low { color: var(--accent); border-color: var(--accent); }
   .badge.out { color: var(--err); border-color: var(--err); }
   .session:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
 
@@ -120,6 +120,7 @@
     width: 44px; height: 44px; border: 0; background: transparent; color: var(--ink);
     font-size: 20px; cursor: pointer;
   }
+  .stepper button:disabled { opacity: .35; cursor: not-allowed; }
   .stepper button:hover { background: var(--accent-soft); }
   .stepper output { min-width: 48px; text-align: center; font-weight: 700; font-size: 18px; }
 
@@ -137,21 +138,6 @@
   }
   button.primary:hover { filter: brightness(1.05); }
   button.primary:disabled { opacity: .6; cursor: wait; }
-  a.cta {
-    display: inline-block; margin-top: 20px; background: var(--accent); color: var(--accent-ink);
-    border-radius: 12px; padding: 14px 22px; font-weight: 700; font-size: 17px; text-decoration: none;
-  }
-  a.cta:hover { filter: brightness(1.05); }
-  a.cta:focus-visible, button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
-  button.secondary {
-    background: transparent; color: var(--ink); border: 1.5px solid var(--line); border-radius: 10px;
-    padding: 10px 16px; font: inherit; cursor: pointer;
-  }
-  button.secondary:hover { border-color: var(--accent); }
-  .actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin: 12px 0; }
-  #emailFallback textarea { min-height: 210px; margin-bottom: 4px; }
-  #emailFallback { text-align: left; }
-  .fine a, .hint a, #noDates a { color: inherit; }
   .fine { color: var(--muted); font-size: 13px; margin: 12px 0 0; }
 
   .confirm { text-align: center; padding: 28px 12px; }
@@ -166,6 +152,28 @@
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) .notice.error { background: #3a1f1c; color: #f5c3bd; border-color: #6b3a34; }
   }
+  .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin: 20px 0 0; }
+  a.primary {
+    background: var(--accent); color: var(--accent-ink); border-radius: 12px;
+    padding: 14px 22px; font-weight: 700; font-size: 17px; text-decoration: none;
+  }
+  a.primary:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .rating { font-size: 14px; }
+  .quotes { display: grid; gap: 16px; }
+  @media (min-width: 560px) { .quotes { grid-template-columns: 1fr 1fr; } }
+  .quotes figure { margin: 0; }
+  .quotes blockquote { margin: 0 0 6px; }
+  .quotes figcaption { color: var(--muted); font-size: 14px; }
+  .session.soldout { opacity: 1; cursor: default; border-style: dashed; }
+  .session.soldout:hover { border-color: var(--line); }
+  .session.soldout .when { color: var(--muted); }
+  a { color: var(--accent); }
+  a.primary { color: var(--accent-ink); }
+  details.extra { margin-bottom: 14px; }
+  details.extra summary { cursor: pointer; font-size: 14px; font-weight: 600; padding: 8px 0; }
+  .status { font-size: 14px; margin: 10px 0 0; }
+  .status:empty { display: none; }
+  button.link { background: none; border: 0; color: var(--accent); font: inherit; text-decoration: underline; cursor: pointer; padding: 10px; }
   .hidden { display: none !important; }
   footer { color: var(--muted); font-size: 13px; text-align: center; padding: 0 0 40px; }
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
@@ -175,16 +183,19 @@
 
 <header class="hero">
   <div class="wrap">
-    <p class="eyebrow" id="studioName">Your Studio Name</p>
+    <p class="eyebrow" id="studioName">Morrow Clay Studio</p>
     <h1 id="workshopName">Weekend Pottery Workshop</h1>
-    <p class="lead">Two relaxed days at the wheel and hand-building bench. No experience needed. You leave with pieces we fire, glaze and send to you.</p>
+    <p class="lead">A relaxed day at the wheel and hand-building bench. No experience needed. You leave with pieces we fire, glaze and send to you.</p>
     <ul class="facts">
       <li id="factPrice"></li>
-      <li>Sat &amp; Sun, 10:00 to 16:00</li>
+      <li>Saturdays or Sundays, 10:00 to 16:00</li>
       <li id="factSize"></li>
       <li id="factLocation"></li>
     </ul>
-    <a class="cta" id="heroCta" href="#dates">Choose a date</a>
+    <div class="hero-actions">
+      <a class="primary" href="#dates">See dates and book</a>
+      <span class="rating" id="rating"></span>
+    </div>
   </div>
 </header>
 
@@ -194,29 +205,34 @@
     <ul class="includes" id="includes"></ul>
   </section>
 
+  <section class="card hidden" id="reviews">
+    <h2>What guests say</h2>
+    <div class="quotes" id="quotes"></div>
+  </section>
+
   <form id="bookingForm" novalidate>
 
     <section class="card" id="dates">
-      <h2>1. Choose your session</h2>
-      <p class="hint" id="groupHint"></p>
+      <h2>1. Choose your day</h2>
+      <p class="hint">Each session takes up to <span id="capacity">8</span> people.</p>
       <div id="sessions" class="sessions" role="radiogroup" aria-label="Workshop dates"></div>
-      <p class="hidden" id="noDates">No dates are open right now. <a id="noDatesMail" href="#">Email us</a> to ask about the next one.</p>
-      <p class="err" id="sessionErr" role="alert"></p>
+      <p class="err" id="sessionErr"></p>
     </section>
 
     <section class="card">
       <h2>2. How many people?</h2>
       <p class="hint">Booking for a group? Enter everyone's count here. Maximum <span id="maxGuests">4</span> per booking.</p>
-      <div class="stepper" aria-label="Number of guests">
+      <div class="stepper" role="group" aria-label="Number of guests">
         <button type="button" id="minus" aria-label="Remove one guest">&minus;</button>
         <output id="guestCount" aria-live="polite">1</output>
         <button type="button" id="plus" aria-label="Add one guest">+</button>
       </div>
+      <p class="status" id="guestStatus" role="status"></p>
     </section>
 
     <section class="card">
       <h2>3. Your details</h2>
-      <p class="hint">We'll use your email to send your confirmation and workshop instructions.</p>
+      <p class="hint">We'll send your confirmation and workshop instructions here.</p>
 
       <div class="row two">
         <div class="field" id="fName">
@@ -231,6 +247,8 @@
         </div>
       </div>
 
+      <details class="extra" id="extra">
+      <summary>Add allergies, accessibility needs, a gift message or phone (optional)</summary>
       <div class="row two">
         <div class="field" id="fPhone">
           <label for="phone">Phone <span style="font-weight:400;color:var(--muted)">(optional)</span></label>
@@ -238,51 +256,50 @@
           <div class="err"></div>
         </div>
         <div class="field">
-          <label for="experience">Pottery experience <span style="font-weight:400;color:var(--muted)">(optional)</span></label>
+          <label for="experience">Pottery experience</label>
           <input type="text" id="experience" name="experience" placeholder="None, a little, or lots">
         </div>
       </div>
 
       <div class="field">
-        <label for="notes">Anything we should know? <span style="font-weight:400;color:var(--muted)">(optional: allergies, accessibility, gift message)</span></label>
+        <label for="notes">Anything we should know? <span style="font-weight:400;color:var(--muted)">(allergies, accessibility, gift message)</span></label>
         <textarea id="notes" name="notes"></textarea>
       </div>
+      </details>
 
       <div class="summary">
         <div class="total">
           <span id="totalPrice">&nbsp;</span>
           <small id="totalNote"></small>
+          <small id="totalDate"></small>
         </div>
         <div>
           <div class="notice error" id="formError" role="alert"></div>
-          <button class="primary" type="submit" id="submitBtn">Send my booking request</button>
+          <button class="primary" type="submit" id="submitBtn">Reserve my spot</button>
         </div>
       </div>
-      <p class="fine" id="nextStep"></p>
-      <p class="fine">Questions about payment or changing a booking? Ask us before you book: <a id="askMail" href="#"></a>.</p>
+      <p class="fine" id="terms">Questions about payment or changing your booking? Reply to your confirmation email and we'll sort it out.</p>
+      <p class="fine hidden" id="emailNote">The button opens a ready-written email to us. Press send there to finish booking.</p>
     </section>
   </form>
 
   <section class="card confirm hidden" id="confirmation" aria-live="polite">
-    <div class="tick" id="confirmTick" aria-hidden="true">&#10003;</div>
-    <h2 id="confirmHead" tabindex="-1"></h2>
+    <div class="tick">&#10003;</div>
+    <h2 id="confirmHead">You're booked!</h2>
     <p id="confirmText"></p>
     <div id="emailFallback" class="hidden">
-      <label for="emailCopy">Email didn't open? Copy this and send it to <span id="copyTo"></span></label>
-      <textarea id="emailCopy" readonly></textarea>
-      <div class="actions">
-        <button type="button" class="secondary" id="copyBtn">Copy message</button>
-        <button type="button" class="secondary" id="reopenBtn">Open email again</button>
-        <button type="button" class="secondary" id="editBtn">Change my details</button>
-      </div>
-      <p class="hint" id="copyStatus" role="status"></p>
+      <p class="hint">Nothing opened? Open the email again, or copy the details and send them to us.</p>
+      <p><a class="primary" id="reopenMail" href="#">Open the email</a></p>
+      <button type="button" class="link" id="copyBooking">Copy booking details</button>
+      <button type="button" class="link" id="editBooking">Change my booking</button>
+      <p class="status" id="copyStatus" role="status"></p>
     </div>
     <p class="hint">Questions? Write to us at <a id="confirmMail" href="#"></a>.</p>
   </section>
 </main>
 
 <footer>
-  <p><span id="footStudio">Your Studio Name</span> &middot; <a id="footMail" href="#">hello@example.com</a></p>
+  <p><span id="footStudio">Morrow Clay Studio</span> &middot; <a id="footMail" href="#">hello@morrowclay.example</a></p>
 </footer>
 
 <script>
@@ -290,18 +307,23 @@
      EDIT THIS BLOCK. Everything on the page is driven by it.
      =========================================================== */
   const CONFIG = {
-    studioName: "Your Studio Name",
+    // Every block with `sample: true` is invented. false hides them all.
+    // Set this to false before real customers see the page.
+    // When you have the real facts, replace the values and delete that block's `sample: true`.
+    showSamples: true,
+
+    // SAMPLE: studio name, address and organizerEmail below are invented (not hidden by the switch).
+    studioName: "Morrow Clay Studio",
     workshopName: "Weekend Pottery Workshop",
-    location: "123 Clay Street, Your City",
+    location: "14 Kiln Lane, Riverside",
     price: 180,               // per person, in your currency
     currency: "$",
-    groupSize: 8,             // most people in one session
+    capacity: 8,              // seats in each session
     maxGuests: 4,             // most people in one booking
-    organizerEmail: "hello@example.com",
+    organizerEmail: "hello@morrowclay.example",
 
     // Optional: paste a form-collection endpoint (e.g. Formspree, Make, or your own API)
-    // that accepts JSON POST. It only receives requests: you still check there is room and reply.
-    // Leave "" to fall back to opening an email to you.
+    // that accepts JSON POST. Leave "" to fall back to opening an email to you.
     bookingEndpoint: "",
 
     includes: [
@@ -311,16 +333,25 @@
       "Apron and drying shelf for your pieces"
     ],
 
-    // Placeholder dates. Replace with your real sessions.
-    // Set soldOut to true when a session is full. No seat counts here: nothing on this
-    // page knows how many seats are taken, so a typed number would soon be wrong.
-    // A session closes by itself at its start time (startsAt, with the UTC offset if you
-    // add one, e.g. "2027-01-09T10:00+01:00"; without one, the visitor's clock is used).
+    // SAMPLE: invented rating and count
+    rating: { sample: true, score: 4.8, count: 37 },
+
+    // SAMPLE: invented quotes and people
+    reviews: [
+      { sample: true, quote: "I had never touched a wheel. By the afternoon I had a bowl I actually wanted to keep.", name: "Hannah R.", detail: "first-time potter" },
+      { sample: true, quote: "With a group that small, someone was there every time my clay collapsed.", name: "Tomás V.", detail: "came with a friend" }
+    ],
+
+    // SAMPLE: invented payment and cancellation terms
+    terms: { sample: true, payment: "Nothing to pay now. You pay at the studio on the day.", freeCancelDays: 3 },
+
+    // SAMPLE: placeholder dates and seat counts. Replace with your real sessions.
+    // spots = seats left (set to 0 to mark a session sold out)
     sessions: [
-      { id: "2027-01-09", date: "Saturday, 9 January 2027", time: "10:00 to 16:00", startsAt: "2027-01-09T10:00", soldOut: false },
-      { id: "2027-01-10", date: "Sunday, 10 January 2027",  time: "10:00 to 16:00", startsAt: "2027-01-10T10:00", soldOut: false },
-      { id: "2027-01-16", date: "Saturday, 16 January 2027", time: "10:00 to 16:00", startsAt: "2027-01-16T10:00", soldOut: false },
-      { id: "2027-01-17", date: "Sunday, 17 January 2027",  time: "10:00 to 16:00", startsAt: "2027-01-17T10:00", soldOut: true }
+      { sample: true, id: "2027-01-09", date: "Saturday, 9 January 2027", time: "10:00 to 16:00", spots: 6 },
+      { sample: true, id: "2027-01-10", date: "Sunday, 10 January 2027",  time: "10:00 to 16:00", spots: 2 },
+      { sample: true, id: "2027-01-16", date: "Saturday, 16 January 2027", time: "10:00 to 16:00", spots: 8 },
+      { sample: true, id: "2027-01-17", date: "Sunday, 17 January 2027",  time: "10:00 to 16:00", spots: 0 }
     ]
   };
   /* =========================================================== */
@@ -333,21 +364,13 @@
   $("footStudio").textContent = CONFIG.studioName;
   $("workshopName").textContent = CONFIG.workshopName;
   $("factPrice").textContent = money(CONFIG.price) + " per person";
-  $("factSize").textContent = "Groups of up to " + CONFIG.groupSize;
-  $("groupHint").textContent = "Tap a date to pick it. Each session takes up to " + CONFIG.groupSize + " people.";
+  $("factSize").textContent = "Up to " + CONFIG.capacity + " people per session";
   $("factLocation").textContent = CONFIG.location;
   $("maxGuests").textContent = CONFIG.maxGuests;
   $("footMail").textContent = CONFIG.organizerEmail;
   $("footMail").href = "mailto:" + CONFIG.organizerEmail;
   $("confirmMail").textContent = CONFIG.organizerEmail;
   $("confirmMail").href = "mailto:" + CONFIG.organizerEmail;
-  $("askMail").textContent = CONFIG.organizerEmail;
-  $("askMail").href = $("noDatesMail").href = "mailto:" + CONFIG.organizerEmail;
-  $("copyTo").textContent = CONFIG.organizerEmail;
-  $("submitBtn").textContent = CONFIG.bookingEndpoint ? "Send my booking request" : "Email my booking request";
-  $("nextStep").textContent =
-    (CONFIG.bookingEndpoint ? "" : "This opens an email with your details filled in, ready to send. ") +
-    "You don't pay on this page. Your booking is confirmed when we reply.";
   const includesEl = $("includes");
   CONFIG.includes.forEach(item => {
     const li = document.createElement("li");
@@ -356,27 +379,49 @@
   });
   document.title = "Book: " + CONFIG.workshopName;
 
+  const visible = (block) => !!block && (!block.sample || CONFIG.showSamples);
+  const scrollMode = matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+  const mailto = (subject, body) => "mailto:" + CONFIG.organizerEmail +
+    "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
+  const startsAt = (s) => new Date(s.id + "T" + s.time.slice(0, 5));
+  // A hidden sample count is unknown, so fall back to the per-booking limit
+  const maxFor = (s) => Math.min(CONFIG.maxGuests, s && visible(s) ? s.spots : CONFIG.maxGuests);
+
+  $("capacity").textContent = CONFIG.capacity;
+  if (visible(CONFIG.rating)) {
+    $("rating").textContent = "★ " + CONFIG.rating.score + " from " + CONFIG.rating.count + " reviews";
+  }
+  CONFIG.reviews.filter(visible).forEach(rv => {
+    const fig = document.createElement("figure");
+    const quote = document.createElement("blockquote");
+    quote.textContent = "“" + rv.quote + "”";
+    const who = document.createElement("figcaption");
+    who.textContent = rv.name + ", " + rv.detail;
+    fig.append(quote, who);
+    $("quotes").appendChild(fig);
+    $("reviews").classList.remove("hidden");
+  });
+  $("emailNote").classList.toggle("hidden", !!CONFIG.bookingEndpoint);
+
   let selected = null;
   let guests = 1;
 
-  const hasStarted = (s) => Date.now() >= new Date(s.startsAt).getTime();
-  const isOpen = (s) => !s.soldOut && !hasStarted(s);
-
   // Build session cards
   const sessionsEl = $("sessions");
-  CONFIG.sessions.forEach((s, i) => {
-    const passed = hasStarted(s);
-    const closed = s.soldOut || passed;
-    const label = document.createElement("label");
-    label.className = "session" + (closed ? " soldout" : "");
+  // Past sessions drop off by themselves. With samples off, a sample "sold out" date is left out too.
+  const sessions = CONFIG.sessions.filter(s => startsAt(s) > new Date() && (visible(s) || s.spots > 0));
+  sessions.forEach((s) => {
+    const soldOut = s.spots <= 0;
+    const label = document.createElement(soldOut ? "div" : "label");
+    label.className = "session" + (soldOut ? " soldout" : "");
     label.dataset.id = s.id;
 
     const input = document.createElement("input");
     input.type = "radio";
     input.name = "session";
     input.value = s.id;
-    input.disabled = closed;
-    input.setAttribute("aria-label", s.date + ", " + s.time + (passed ? ", date passed" : s.soldOut ? ", sold out" : ""));
+    input.disabled = soldOut;
+    input.setAttribute("aria-label", s.date + ", " + s.time);
 
     const info = document.createElement("span");
     const when = document.createElement("div");
@@ -387,42 +432,82 @@
     meta.textContent = s.time;
     info.append(when, meta);
 
-    label.append(input, info);
-    if (closed) {
-      const badge = document.createElement("span");
+    const badge = document.createElement("span");
+    if (soldOut) {
       badge.className = "badge out";
-      badge.textContent = passed ? "Date passed" : "Sold out";
-      label.append(badge);
+      badge.textContent = "Sold out";
+      const wait = document.createElement("a");
+      wait.href = mailto("Waitlist: " + s.date, "Please let me know if a spot opens on " + s.date + ".\n\nName:\nNumber of people:");
+      wait.textContent = "Email us to join the waitlist";
+      meta.append(" · ", wait);
+    } else if (s.spots <= 3) {
+      badge.className = "badge low";
+      badge.textContent = "Only " + s.spots + " of " + CONFIG.capacity + " left";
+    } else {
+      badge.className = "badge";
+      badge.textContent = s.spots + " of " + CONFIG.capacity + " spots left";
     }
+
+    if (!soldOut) label.append(input);
+    label.append(info);
+    if (visible(s)) label.append(badge);
     sessionsEl.appendChild(label);
+    if (soldOut) return;
 
     input.addEventListener("change", () => {
       selected = s;
       document.querySelectorAll(".session").forEach(el => el.classList.toggle("selected", el.dataset.id === s.id));
       $("sessionErr").textContent = "";
+      // Cap guests at seats left
+      const before = guests;
+      guests = Math.min(guests, maxFor(s));
+      updateTotal();
+      if (guests < before) {
+        $("guestStatus").textContent = "This date has " + s.spots + (s.spots === 1 ? " spot" : " spots") +
+          " left, so we changed your group from " + before + " to " + guests + ". Pick another date to bring everyone.";
+      }
     });
   });
 
-  // Nothing open: say so instead of showing a form nobody can finish
-  if (!CONFIG.sessions.some(isOpen)) {
-    $("noDates").classList.remove("hidden");
-    $("heroCta").classList.add("hidden");
-    document.querySelectorAll("#bookingForm > section:not(#dates)").forEach(el => el.classList.add("hidden"));
+  // Auto-select the first session with spots
+  const firstOpen = sessions.find(s => s.spots > 0);
+  if (firstOpen) {
+    const el = sessionsEl.querySelector('input[value="' + firstOpen.id + '"]');
+    if (el) { el.checked = true; el.dispatchEvent(new Event("change")); }
+  } else {
+    const none = document.createElement("p");
+    const ask = document.createElement("a");
+    ask.href = mailto("Next workshop dates", "Please let me know when new dates open.");
+    ask.textContent = "Email us to hear about the next ones";
+    none.append("No dates are open right now. ", ask, ".");
+    sessionsEl.appendChild(none);
+    $("submitBtn").disabled = true;
+    $("submitBtn").style.cursor = "not-allowed";
   }
 
   function updateTotal() {
     $("guestCount").textContent = guests;
     $("minus").disabled = guests <= 1;
-    $("plus").disabled = guests >= CONFIG.maxGuests;
+    $("plus").disabled = guests >= maxFor(selected);
+    $("guestStatus").textContent = "";
     const total = guests * CONFIG.price;
     $("totalPrice").textContent = "Total " + money(total);
     $("totalNote").textContent = guests + (guests === 1 ? " person" : " people") + " × " + money(CONFIG.price);
+    $("totalDate").textContent = selected ? selected.date + ", " + selected.time : "";
+    $("submitBtn").textContent = guests === 1 ? "Reserve my spot" : "Reserve " + guests + " spots";
+    if (selected && visible(CONFIG.terms)) {
+      const last = startsAt(selected);
+      last.setDate(last.getDate() - CONFIG.terms.freeCancelDays);
+      $("terms").textContent = CONFIG.terms.payment + " " + (last > new Date()
+        ? "Cancel or change for free until " + last.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" }) + ", " + selected.time.slice(0, 5) + "."
+        : "This date is too close for free cancellation, which ends " + CONFIG.terms.freeCancelDays + " days before.");
+    }
   }
 
   // Guest stepper
   $("minus").addEventListener("click", () => { guests = Math.max(1, guests - 1); updateTotal(); });
   $("plus").addEventListener("click", () => {
-    guests = Math.min(CONFIG.maxGuests, guests + 1);
+    guests = Math.min(maxFor(selected), guests + 1);
     updateTotal();
   });
   updateTotal();
@@ -441,9 +526,6 @@
     if (!selected) {
       $("sessionErr").textContent = "Please choose a date.";
       ok = false;
-    } else if (!isOpen(selected)) {
-      $("sessionErr").textContent = "That session has already started. Please choose another date.";
-      ok = false;
     }
     const name = $("name").value.trim();
     const email = $("email").value.trim();
@@ -451,6 +533,7 @@
     ok = setFieldError($("fName"), name.length < 2 ? "Please enter your name." : "") && ok;
     ok = setFieldError($("fEmail"), !EMAIL_RE.test(email) ? "Please enter a valid email address." : "") && ok;
     ok = setFieldError($("fPhone"), phone && phone.replace(/[^\d]/g, "").length < 7 ? "This phone number looks too short." : "") && ok;
+    if ($("fPhone").classList.contains("invalid")) $("extra").open = true;
     return ok;
   }
 
@@ -465,26 +548,6 @@
     box.classList.toggle("show", !!msg);
   }
 
-  const scrollMode = matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
-
-  // Email route: keep the message on the page in case no email app opens
-  let mailtoUrl = "";
-  $("reopenBtn").addEventListener("click", () => { window.location.href = mailtoUrl; });
-  $("copyBtn").addEventListener("click", async () => {
-    try {
-      await navigator.clipboard.writeText($("emailCopy").value);
-      $("copyStatus").textContent = "Copied. Paste it into an email to " + CONFIG.organizerEmail + ".";
-    } catch (err) {
-      $("emailCopy").select();
-      $("copyStatus").textContent = "Couldn't copy automatically. The message is selected, so you can copy it yourself.";
-    }
-  });
-  $("editBtn").addEventListener("click", () => {
-    $("confirmation").classList.add("hidden");
-    $("bookingForm").classList.remove("hidden");
-    $("name").focus();
-  });
-
   function showConfirmation(data, viaEndpoint) {
     $("bookingForm").classList.add("hidden");
     const conf = $("confirmation");
@@ -492,29 +555,45 @@
     const people = data.guests + (data.guests === 1 ? " spot" : " spots");
     const firstName = data.name.split(" ")[0];
     if (viaEndpoint) {
-      $("confirmHead").textContent = "Request sent";
+      $("confirmHead").textContent = "You're booked!";
       $("confirmText").textContent =
-        "Thanks, " + firstName + ". " + "We have your request for " + people + " on " +
-        data.session + ". We'll reply to " + data.email + " to confirm.";
+        "Thanks, " + firstName + ". " + people + " reserved for " +
+        data.session + ". See you at " + CONFIG.location + ".";
     } else {
-      $("confirmHead").textContent = "One more step: send the email";
+      $("confirmHead").textContent = "Almost done!";
       $("confirmText").textContent =
-        "Thanks, " + firstName + ". Your email app should have opened with your request for " + people + " on " +
-        data.session + ". Press send there, and we'll reply to confirm.";
+        "Thanks, " + firstName + ". Your email app should have opened with your request for " +
+        data.session + ". Press send there to request your " + people + ". We don't have your booking until you do.";
     }
-    $("confirmTick").classList.toggle("hidden", !viaEndpoint);
     $("emailFallback").classList.toggle("hidden", viaEndpoint);
-    $("copyStatus").textContent = "";
+    conf.querySelector(".tick").classList.toggle("hidden", !viaEndpoint);
     conf.scrollIntoView({ behavior: scrollMode, block: "start" });
-    $("confirmHead").focus({ preventScroll: true });
   }
+
+  let bookingText = "";
+  $("copyBooking").addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(bookingText);
+      $("copyStatus").textContent = "Copied. Paste it into an email to " + CONFIG.organizerEmail + ".";
+    } catch (err) {
+      $("copyStatus").style.whiteSpace = "pre-line";
+      $("copyStatus").textContent = bookingText;
+    }
+  });
+  $("editBooking").addEventListener("click", () => {
+    $("confirmation").classList.add("hidden");
+    $("bookingForm").classList.remove("hidden");
+    $("submitBtn").disabled = false;
+    updateTotal();
+    $("dates").scrollIntoView({ behavior: scrollMode, block: "start" });
+  });
 
   // Submit: POST to endpoint if configured, otherwise open a pre-filled email to the studio
   $("bookingForm").addEventListener("submit", async (e) => {
     e.preventDefault();
     showFormError("");
     if (!validate()) {
-      const firstBad = $("sessionErr").textContent ? $("sessions") : document.querySelector(".field.invalid input");
+      const firstBad = document.querySelector(".field.invalid input") || (!selected && $("sessions"));
       if (firstBad) firstBad.scrollIntoView({ behavior: scrollMode, block: "center" });
       return;
     }
@@ -536,7 +615,7 @@
     const btn = $("submitBtn");
     btn.disabled = true;
     const originalLabel = btn.textContent;
-    btn.textContent = "Sending…";
+    btn.textContent = "Booking…";
 
     try {
       if (CONFIG.bookingEndpoint) {
@@ -547,7 +626,7 @@
         });
         if (!res.ok) throw new Error("Server responded " + res.status);
       } else {
-        const subject = "Booking request: " + CONFIG.workshopName + " (" + data.session + ")";
+        const subject = "Booking: " + CONFIG.workshopName + " (" + data.session + ")";
         const body = [
           "Name: " + data.name,
           "Email: " + data.email,
@@ -558,14 +637,12 @@
           "Experience: " + (data.experience || "-"),
           "Notes: " + (data.notes || "-")
         ].join("\n");
-        $("emailCopy").value = subject + "\n\n" + body;
-        mailtoUrl = "mailto:" + CONFIG.organizerEmail +
-          "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
-        window.location.href = mailtoUrl;
+        bookingText = "To: " + CONFIG.organizerEmail + "\n" + subject + "\n\n" + body;
+        $("reopenMail").href = mailto(subject, body);
+        $("copyStatus").textContent = "";
+        window.location.href = mailto(subject, body);
       }
       showConfirmation(data, !!CONFIG.bookingEndpoint);
-      btn.disabled = false;
-      btn.textContent = originalLabel;
     } catch (err) {
       showFormError("We couldn't send your booking just now. Please try again, or email " + CONFIG.organizerEmail + " directly.");
       btn.disabled = false;

@@ -1,6 +1,6 @@
 {
   "name": "suasio",
-  "description": "Fixes the product psychology AI gets wrong, such as invented reviews, fake scarcity and signup walls, using principles checked against the research",
+  "description": "Builds product psychology into your app from the first draft, with 20 principles and company examples. Fills gaps with sample content, then asks you for the real details",
   "author": {
     "name": "yanmcs",
     "url": "https://github.com/yanmcs"

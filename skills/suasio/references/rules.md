@@ -1,6 +1,6 @@
 # Rules that apply to these patterns
 
-Checked 2027-01-01. A short map for US, UK and EU products, **not legal advice**. Laws change and other countries have their own. If a finding turns on a rule here, open the link, confirm it still stands, and tell the user to ask a lawyer before relying on it.
+Checked 2027-01-01. A short map for US, UK and EU products, **not legal advice**. They apply to what real customers see, not to a prototype on your machine. Laws change and other countries have their own. If a finding turns on a rule here, open the link, confirm it still stands, and tell the user to ask a lawyer before relying on it.
 
 ## Reviews, ratings and user counts
 

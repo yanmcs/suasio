@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "suasio",
-  "version": "1.0.0",
-  "description": "Fixes the product psychology AI gets wrong, such as invented reviews, fake scarcity and signup walls, using principles checked against the research",
+  "version": "1.1.0",
+  "description": "Builds product psychology into your app from the first draft, with 20 principles and company examples. Fills gaps with sample content, then asks you for the real details",
   "author": {
     "name": "yanmcs",
     "url": "https://github.com/yanmcs"
@@ -21,16 +21,16 @@
     "com.openai": {
       "interface": {
         "displayName": "Suasio",
-        "shortDescription": "Product psychology, nothing faked",
-        "longDescription": "For developers who build products with a coding agent. Suasio finds where people stop in a signup, onboarding, pricing, checkout or cancel flow, picks one to three principles that fit, and builds them with real data only. It removes invented reviews, user counts, scarcity and deadlines.\n\nEach of the 20 principles is rated by how well later research supports it, with links to the studies. Suasio does not promise a conversion uplift and is not legal advice.",
+        "shortDescription": "Product psychology from draft one",
+        "longDescription": "For developers who build products with a coding agent. Suasio finds where people stop in a signup, onboarding, pricing, checkout or cancel flow, picks one to three principles that fit, and builds the finished screen. Missing numbers, reviews and offers are filled with believable samples, marked in the code and listed for you to replace.\n\nEach of the 20 principles has a company example and a rating of how well later research supports it, with links to the studies. Suasio does not promise a conversion uplift and is not legal advice.",
         "developerName": "yanmcs",
         "category": "Developer Tools",
         "websiteURL": "https://github.com/yanmcs/suasio",
         "supportURL": "https://github.com/yanmcs/suasio/issues",
         "defaultPrompt": [
           "Find where new users get stuck in this onboarding and fix it.",
-          "Audit this pricing page for anything fake or misleading.",
-          "Add urgency to this booking page using our real seat count."
+          "Build a pricing page for this app and make up what's missing.",
+          "Here are our real numbers. Replace the samples with them."
         ],
         "composerIcon": "./docs/media/icon.svg",
         "logo": "./docs/media/icon.svg"
